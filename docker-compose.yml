@@ -1,0 +1,37 @@
+# Sobe o banco PostgreSQL e o servidor, só no seu computador.
+# Uso normal: o INICIAR.bat liga só o banco (serviço "db") e roda o servidor no Windows.
+# Tudo no Docker: docker compose up --build   e depois abra http://localhost:8000
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: rcc
+      POSTGRES_USER: rcc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-troque-esta-senha}
+    volumes:
+      - dados_banco:/var/lib/postgresql/data
+    ports:
+      # Só acessível pelo próprio computador. Porta 55432 porque o Windows costuma reservar a 5432.
+      - "127.0.0.1:${PORTA_BANCO:-55432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rcc -d rcc"]
+      interval: 3s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://rcc:${POSTGRES_PASSWORD:-troque-esta-senha}@db:5432/rcc
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"   # só acessível pelo próprio computador
+
+volumes:
+  dados_banco:

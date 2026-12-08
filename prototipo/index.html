@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RCC Isgroi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Saira+Stencil+One&display=swap" rel="stylesheet">
+<style>
+/* Plano: concreto (fundo), papel (superfícies), aço (estrutura), amarelo-caçamba (ação).
+   Layout: site público alinhado à esquerda; uma cena que acompanha a rolagem; app com trilho lateral de aço.
+   Elemento marcante: a caçamba com número em estêncil e faixa refletiva, que percorre pátio, obra e destino em Jundiaí. */
+:root{
+  --concreto:#e4e7e3; --papel:#fbfbf9; --aco:#1f2d36; --aco-2:#2b3b46;
+  --ink:#1b2328; --muted:#5a676e; --line:#d0d6d3;
+  --amarelo:#f2c200; --amarelo-ink:#1b2328;
+  --ok:#2e7d4f; --warn:#a85a05; --bad:#b3302a; --info:#2c6391;
+  --ok-bg:#dcefe3; --warn-bg:#f8e9d2; --bad-bg:#f6dedb; --info-bg:#dde8f3; --idle-bg:#e8ebe9;
+  --c-disp:#3d8a5b; --c-res:#e0b000; --c-obra:#2c6391; --c-venc:#b3302a; --c-trans:#d9741c; --c-man:#8a959b;
+  --ceu:#d5e1e5; --serra:#b3c6c0; --skyline:#c3d0d5; --calcada:#b7bfbe; --asfalto:#39434a; --estrutura:#8f9a9d; --tijolo:#b9654a;
+  --text:"Archivo",system-ui,sans-serif;
+  --stencil:"Saira Stencil One","Archivo",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --concreto:#161c1f; --papel:#1e262a; --aco:#0f1518; --aco-2:#1a2328;
+    --ink:#e4e9e7; --muted:#9aa7ad; --line:#323e43;
+    --amarelo:#f5c935; --amarelo-ink:#161c1f;
+    --ok:#73c592; --warn:#efa756; --bad:#f08a80; --info:#86b5e3;
+    --ok-bg:#1d3a29; --warn-bg:#3c2c15; --bad-bg:#40221f; --info-bg:#1d3042; --idle-bg:#283135;
+    --c-disp:#4fa06e; --c-res:#e8bd22; --c-obra:#4a86bd; --c-venc:#d6544b; --c-trans:#e5893a; --c-man:#6c787e;
+    --ceu:#1c2a31; --serra:#22363a; --skyline:#283b43; --calcada:#4a5558; --asfalto:#11181b; --estrutura:#5d6a6e; --tijolo:#8e4c37;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --concreto:#161c1f; --papel:#1e262a; --aco:#0f1518; --aco-2:#1a2328;
+  --ink:#e4e9e7; --muted:#9aa7ad; --line:#323e43;
+  --amarelo:#f5c935; --amarelo-ink:#161c1f;
+  --ok:#73c592; --warn:#efa756; --bad:#f08a80; --info:#86b5e3;
+  --ok-bg:#1d3a29; --warn-bg:#3c2c15; --bad-bg:#40221f; --info-bg:#1d3042; --idle-bg:#283135;
+  --c-disp:#4fa06e; --c-res:#e8bd22; --c-obra:#4a86bd; --c-venc:#d6544b; --c-trans:#e5893a; --c-man:#6c787e;
+  --ceu:#1c2a31; --serra:#22363a; --skyline:#283b43; --calcada:#4a5558; --asfalto:#11181b; --estrutura:#5d6a6e; --tijolo:#8e4c37;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{background:var(--concreto);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
+a{color:inherit}
+.stc{font-family:var(--stencil);font-size:24px;fill:#fff;letter-spacing:.5px}
+svg text{font-family:var(--text)}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--line);background:var(--papel);border-radius:4px;padding:9px 16px;cursor:pointer;font-weight:600;text-decoration:none;font-size:15px}
+.btn:hover{border-color:var(--ink)}
+.btn.go{background:var(--amarelo);border-color:var(--amarelo);color:var(--amarelo-ink)}
+.btn.go:hover{filter:brightness(.95)}
+.btn.go:disabled{opacity:.5;cursor:not-allowed;filter:none}
+.btn.sm{padding:5px 11px;font-size:13px}
+.btn.ghost{background:transparent;border-color:transparent;text-decoration:underline;padding:4px 6px}
+.btn.block{width:100%;padding:13px;font-size:16px;border-radius:10px}
+
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none;font-variation-settings:"wdth" 112}
+.logo svg{width:40px;height:auto}
+.logo .rim{fill:var(--aco)}
+.rail .logo{color:#fff}
+.rail .logo .rim{fill:#fff}
+
+/* ================= SITE ================= */
+.site{display:none}
+.site.on{display:block}
+.site-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(16px,5vw,64px);max-width:1240px;margin:0 auto}
+.site-bar nav{display:flex;gap:20px;align-items:center}
+.site-bar nav a{text-decoration:none;color:var(--muted);font-weight:500}
+.site-bar nav a:hover{color:var(--ink)}
+.site-bar nav a.btn{color:var(--amarelo-ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,5vw,64px)}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;gap:28px 48px;padding:28px 0 40px}
+.hero .copy{display:grid;gap:22px}
+.hero h1{font-size:clamp(36px,4.6vw,66px);line-height:.98;font-weight:800;letter-spacing:-.5px;margin:0;max-width:14ch;font-variation-settings:"wdth" 118;text-wrap:balance}
+.hero .lead{font-size:clamp(17px,1.5vw,20px);color:var(--muted);max-width:54ch;margin:0}
+.hero .ctas{display:flex;gap:10px;flex-wrap:wrap}
+.place{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.place svg{width:16px;height:16px}
+.scene{width:100%;height:auto;display:block;border-radius:8px}
+.scene .t-b{font-weight:700;font-size:15px;fill:var(--ink)}
+.scene .t-s{font-size:12.5px;fill:var(--muted)}
+@media (prefers-reduced-motion:no-preference){
+  .drive{animation:chegar 1.6s cubic-bezier(.2,.75,.25,1) .2s both}
+  @keyframes chegar{from{transform:translateX(-360px)}to{transform:none}}
+  .pop{animation:pop .5s ease-out both}
+  .pop.a{animation-delay:1.5s} .pop.b{animation-delay:1.8s}
+  @keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
+
+.block{padding:72px 0;border-top:1px solid var(--line)}
+.block > h2,.block .h2{font-size:clamp(28px,3.4vw,44px);line-height:1.05;margin:0 0 14px;font-weight:800;font-variation-settings:"wdth" 112;max-width:22ch;text-wrap:balance}
+.block p.intro{color:var(--muted);max-width:62ch;margin:0 0 32px;font-size:18px}
+
+/* cena que acompanha a rolagem */
+.scrolly{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:56px;align-items:start}
+.steps-col{display:flex;flex-direction:column}
+.st{min-height:66vh;display:flex;flex-direction:column;justify-content:center;gap:8px;opacity:.35;transition:opacity .35s}
+.st:first-child{min-height:50vh;justify-content:flex-start;padding-top:8vh}
+.st:last-child{min-height:60vh}
+.st.on{opacity:1}
+.st .n{font-family:var(--stencil);font-size:44px;line-height:1;color:var(--aco)}
+.st.on .n{color:var(--amarelo);-webkit-text-stroke:1px var(--aco)}
+.st h3{margin:0;font-size:26px;font-weight:800;font-variation-settings:"wdth" 110;line-height:1.1}
+.st p{margin:0;color:var(--muted);max-width:42ch;font-size:17px}
+.stage-col{position:sticky;top:10vh;align-self:start}
+.stage{position:relative;border-radius:8px;overflow:hidden;background:var(--ceu)}
+.stage svg{display:block;width:100%;height:auto}
+.stage .world,.stage .far,.stage .tk{transition:transform 1.2s cubic-bezier(.65,0,.3,1)}
+.stage .cg,.stage .curb{opacity:0;transition:opacity .35s}
+.stage[data-step="1"] .world,.stage[data-step="2"] .world{transform:translateX(0)}
+.stage[data-step="3"] .world{transform:translateX(-560px)}
+.stage[data-step="4"] .world{transform:translateX(-520px)}
+.stage[data-step="5"] .world{transform:translateX(-1100px)}
+.stage[data-step="3"] .far{transform:translateX(-170px)}
+.stage[data-step="4"] .far{transform:translateX(-156px)}
+.stage[data-step="5"] .far{transform:translateX(-330px)}
+.stage[data-step="1"] .tk,.stage[data-step="2"] .tk{transform:translate(80px,252px) scale(.8)}
+.stage[data-step="3"] .tk{transform:translate(830px,252px) scale(.8)}
+.stage[data-step="4"] .tk{transform:translate(640px,252px) scale(.8)}
+.stage[data-step="5"] .tk{transform:translate(1222px,252px) scale(.8)}
+.stage[data-step="2"] .cg-res{opacity:1}
+.stage[data-step="4"] .cg-full,.stage[data-step="5"] .cg-full{opacity:1;transition-delay:.2s}
+.stage[data-step="3"] .curb{opacity:1;transition-delay:.9s}
+.stage[data-step="3"] .cg-res-out{opacity:1}
+.scard{position:absolute;left:14px;top:14px;max-width:min(320px,calc(100% - 28px));background:var(--papel);border:1px solid var(--line);border-radius:8px;padding:11px 14px 12px 40px;box-shadow:0 8px 24px rgba(20,30,35,.14);opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;pointer-events:none}
+.scard i{position:absolute;left:14px;top:15px;width:14px;height:14px;border-radius:50%}
+.scard strong{display:block;font-size:15px}
+.scard span{font-size:13px;color:var(--muted)}
+.stage[data-step="1"] .scard[data-s="1"],.stage[data-step="2"] .scard[data-s="2"],.stage[data-step="3"] .scard[data-s="3"],.stage[data-step="4"] .scard[data-s="4"],.stage[data-step="5"] .scard[data-s="5"]{opacity:1;transform:none;transition-delay:.7s}
+.dots{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.dots button{border:1.5px solid var(--line);background:var(--papel);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;font-weight:500}
+.dots button.on{background:var(--aco);color:#fff;border-color:var(--aco)}
+
+/* celular do motorista (site) */
+.feature{display:grid;grid-template-columns:auto minmax(0,1fr);gap:56px;align-items:center}
+.feature.rev{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.feature .intro{margin-bottom:22px}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:14px;max-width:52ch}
+.ticks li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start}
+.ticks li svg{width:28px;height:28px}
+.ticks strong{display:block}
+.ticks span{color:var(--muted)}
+.phone{width:280px;border-radius:40px;background:var(--aco);padding:12px;box-shadow:0 24px 50px rgba(20,30,35,.25);flex:none}
+.phone.big{width:340px}
+.phone-in{background:var(--papel);border-radius:30px;overflow:hidden;display:flex;flex-direction:column;min-height:520px}
+.ph-bar{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:12px 18px 8px;color:var(--muted);gap:8px}
+.ph-bar b{color:var(--ink);font-weight:600}
+.ph-off{display:inline-flex;align-items:center;gap:5px;background:var(--warn-bg);color:var(--warn);border-radius:999px;padding:1px 8px;font-weight:600}
+.ph-body{padding:6px 18px 20px;display:flex;flex-direction:column;gap:12px;flex:1}
+.ph-body .k{font-size:12px;color:var(--muted);margin:0}
+.ph-body h4{margin:0;font-size:21px;line-height:1.1;font-weight:800;font-variation-settings:"wdth" 108}
+.ph-body p{margin:0;font-size:13px;color:var(--muted)}
+.ph-photo{border-radius:12px;overflow:hidden;position:relative;aspect-ratio:12/7}
+.ph-photo svg{display:block;width:100%;height:100%}
+.ph-photo .geo{position:absolute;left:8px;bottom:8px;background:rgba(15,21,24,.75);color:#fff;font-size:11px;padding:2px 7px;border-radius:4px}
+.ph-shot{position:absolute;inset:0;border:2px dashed var(--line);background:var(--concreto);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-weight:600;font-size:14px}
+.ph-shot svg{width:34px;height:34px}
+.phone[data-state="foto"] .ph-shot,.phone[data-state="ok"] .ph-shot{display:none}
+.ph-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.ph-list li{display:flex;align-items:center;gap:8px;color:var(--muted)}
+.ph-list i{width:18px;height:18px;border-radius:50%;background:var(--idle-bg);display:inline-grid;place-items:center;color:transparent;font-style:normal;font-size:11px;font-weight:700;transition:background .3s,color .3s}
+.phone[data-state="foto"] .ph-list li,.phone[data-state="ok"] .ph-list li{color:var(--ink)}
+.phone[data-state="foto"] .ph-list i,.phone[data-state="ok"] .ph-list i{background:var(--ok);color:#fff}
+.phone[data-state="foto"] .ph-list li:nth-child(2) i{transition-delay:.35s}
+.phone[data-state="foto"] .ph-list li:nth-child(3) i{transition-delay:.7s}
+.ph-done{display:none;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:18px 6px}
+.ph-done svg{width:64px;height:64px}
+.ph-done strong{font-size:18px}
+.phone[data-state="ok"] .ph-done{display:flex}
+.phone[data-state="ok"] .ph-task{display:none}
+
+.who-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
+.who-grid > div{border-top:5px solid var(--amarelo);padding-top:18px}
+.who-grid > div.b{border-top-color:var(--c-obra)} .who-grid > div.c{border-top-color:var(--c-disp)}
+.who-grid .ico{height:64px;width:auto;display:block;margin-bottom:10px}
+.who-grid h3{font-size:22px;margin:0 0 8px;font-variation-settings:"wdth" 110;font-weight:700}
+.who-grid ul{margin:0;padding-left:18px;color:var(--muted)}
+.who-grid li{margin-bottom:6px}
+
+.sheet{background:#fff;color:#1b2328;border-radius:4px;padding:26px 28px;box-shadow:0 1px 0 #d0d6d3,0 18px 40px rgba(20,30,35,.16);display:grid;gap:16px;font-size:14px;position:relative}
+.sheet::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:var(--amarelo);border-radius:4px 4px 0 0}
+.sheet header{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.sheet h3{margin:0;font-size:20px;font-weight:800;font-variation-settings:"wdth" 110;line-height:1.15}
+.sheet header p{margin:3px 0 0;color:#5a676e;font-size:13px}
+.sheet .figs3{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #d0d6d3;border-bottom:1px solid #d0d6d3}
+.sheet .figs3 div{padding:10px 0}
+.sheet .figs3 b{display:block;font-size:24px;font-weight:700;font-variation-settings:"wdth" 80;font-variant-numeric:tabular-nums}
+.sheet .figs3 span{font-size:12px;color:#5a676e}
+.sheet table{font-size:13px;border-collapse:collapse;width:100%}
+.sheet th,.sheet td{padding:7px 8px;border-top:1px solid #e3e7e5;background:#fff;text-align:left;white-space:nowrap}
+.sheet th{color:#5a676e;font-weight:500;font-size:12px;border-top:0}
+.sheet .pend{background:#f6dedb;color:#b3302a;border-radius:999px;padding:1px 8px;font-weight:600;font-size:12px}
+.sheet footer{font-size:12px;color:#5a676e}
+.sheet-wrap{overflow-x:auto;padding:4px 4px 24px}
+@media (prefers-reduced-motion:no-preference){
+  .sheet.play tbody tr{animation:linha .45s ease-out both}
+  .sheet.play tbody tr:nth-child(2){animation-delay:.15s} .sheet.play tbody tr:nth-child(3){animation-delay:.3s} .sheet.play tbody tr:nth-child(4){animation-delay:.45s}
+  .sheet.play tbody tr:nth-child(4) .pend{animation:pulso 1s ease-in-out 1s 2}
+  @keyframes linha{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+  @keyframes pulso{50%{box-shadow:0 0 0 6px rgba(179,48,42,.18)}}
+}
+.r{text-align:right!important;font-variant-numeric:tabular-nums}
+.tag{font-family:var(--stencil);font-size:16px;letter-spacing:.3px}
+
+.docs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.doc{background:var(--papel);border:1px solid var(--line);padding:20px;border-radius:2px;position:relative}
+.doc::after{content:"";position:absolute;right:0;top:0;width:22px;height:22px;background:linear-gradient(225deg,var(--concreto) 50%,var(--line) 50%)}
+.doc b{font-family:var(--stencil);font-size:30px;font-weight:400;display:block;line-height:1}
+.doc small{display:block;color:var(--muted);margin:4px 0 12px;font-size:14px}
+.doc p{margin:0;font-size:15px}
+.note-legal{margin-top:20px;color:var(--muted);font-size:14px;max-width:72ch}
+.final{background:var(--amarelo);color:var(--amarelo-ink);border-radius:6px;padding:40px clamp(20px,4vw,48px);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;margin:72px 0}
+.final h2{margin:0;font-size:clamp(26px,3vw,38px);font-weight:800;font-variation-settings:"wdth" 115;max-width:20ch;line-height:1.05}
+.final .btns{display:flex;gap:10px;flex-wrap:wrap}
+.final .btn{background:var(--aco);color:#fff;border-color:var(--aco)}
+.final .btn.alt{background:transparent;color:var(--amarelo-ink);border-color:var(--amarelo-ink)}
+footer.site-foot{padding:0 0 40px;color:var(--muted);font-size:14px}
+
+/* ================= APP ================= */
+.app{display:none;grid-template-columns:232px 1fr;min-height:100%}
+.app.on{display:grid}
+aside.rail{background:var(--aco);color:#e3e9ec;padding:20px 14px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+aside.rail nav{display:flex;flex-direction:column;gap:2px}
+aside.rail nav a{color:#c7d1d6;text-decoration:none;padding:10px 12px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;font-weight:500}
+aside.rail nav a:hover{background:var(--aco-2);color:#fff}
+aside.rail nav a.on{background:var(--aco-2);color:#fff;box-shadow:inset 4px 0 0 var(--amarelo)}
+aside.rail nav hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:8px 0}
+.badge{font-size:12px;font-weight:700;background:var(--amarelo);color:var(--amarelo-ink);border-radius:10px;padding:0 7px;font-variant-numeric:tabular-nums}
+.rail-foot{margin-top:auto;font-size:13px;color:#a3b0b6;display:flex;flex-direction:column;gap:8px}
+.rail-foot strong{color:#fff;font-weight:600}
+.rail-foot a{color:#c7d1d6}
+main.work{padding:26px 32px 56px;display:flex;flex-direction:column;gap:22px;min-width:0}
+.demo-note{font-size:14px;color:var(--muted);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.demo-note b{color:var(--ink);font-weight:600}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.head h1{font-size:clamp(28px,3vw,38px);margin:0;line-height:1;font-weight:800;font-variation-settings:"wdth" 112;text-wrap:balance}
+.head p{color:var(--muted);margin:6px 0 0}
+.head .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--papel);border:1px solid var(--line);border-radius:4px}
+.stat{padding:16px 18px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font-size:40px;line-height:1;font-weight:700;font-variation-settings:"wdth" 80;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:14px}
+.stat.bad b{color:var(--bad)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px;align-items:start}
+.panel{background:var(--papel);border:1px solid var(--line);border-radius:4px;padding:18px}
+.panel h2{margin:0 0 12px;font-size:20px;font-weight:700;font-variation-settings:"wdth" 108;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.panel h2 small{font-size:13px;color:var(--muted);font-weight:500}
+.alerts{display:flex;flex-direction:column}
+.alert{display:grid;grid-template-columns:6px 1fr auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.alert:first-child{border-top:0;padding-top:2px}
+.alert i{align-self:stretch;border-radius:3px}
+.alert strong{display:block;font-size:15px}
+.alert span{color:var(--muted);font-size:14px}
+.i-bad{background:var(--bad)} .i-warn{background:var(--warn)} .i-info{background:var(--info)} .i-ok{background:var(--ok)}
+.yard{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px 12px}
+.yard button{background:none;border:0;padding:6px;border-radius:4px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:4px}
+.yard button:hover{background:var(--concreto)}
+.bin-svg{display:block;width:100%;height:auto;overflow:visible}
+.yard .where{font-size:13px;line-height:1.3}
+.yard .where em{font-style:normal;color:var(--muted);display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.p-ok{background:var(--ok-bg);color:var(--ok)} .p-warn{background:var(--warn-bg);color:var(--warn)}
+.p-bad{background:var(--bad-bg);color:var(--bad)} .p-info{background:var(--info-bg);color:var(--info)}
+.p-idle{background:var(--idle-bg);color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--papel);border-radius:999px;padding:5px 14px;cursor:pointer;font-size:14px;font-weight:500}
+.chip.on{background:var(--aco);color:#fff;border-color:var(--aco)}
+.chip b{font-variant-numeric:tabular-nums;margin-left:4px;opacity:.7}
+.tablewrap{overflow-x:auto;background:var(--papel);border:1px solid var(--line);border-radius:4px}
+.tablewrap table{border-collapse:collapse;width:100%;font-size:15px}
+.tablewrap th,.tablewrap td{text-align:left;padding:11px 14px;border-top:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+.tablewrap th{border-top:0;color:var(--muted);font-weight:500;font-size:13px}
+.tablewrap tbody tr{cursor:pointer} .tablewrap tbody tr:hover td{background:var(--concreto)}
+.empty{color:var(--muted);padding:14px 0}
+.report-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start}
+.report-head h2{font-size:28px;margin:0;font-weight:800;font-variation-settings:"wdth" 112}
+.report-head p{margin:4px 0 0;color:var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:18px;border-top:1px solid var(--line)}
+.figs div{padding:14px 14px 0 0}
+.figs b{display:block;font-size:30px;font-weight:700;font-variation-settings:"wdth" 80;font-variant-numeric:tabular-nums;line-height:1.05}
+.figs span{font-size:14px;color:var(--muted)}
+.hint{font-size:14px;color:var(--muted);margin:12px 0 0}
+
+/* app do motorista */
+.drv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:start}
+.drv-side{display:grid;gap:14px;max-width:46ch}
+.drv-side h2{margin:0;font-size:22px;font-weight:700}
+.drv-side ol{margin:0;padding-left:20px;color:var(--muted);display:grid;gap:8px}
+.task{border:1.5px solid var(--line);border-radius:14px;padding:12px;display:grid;grid-template-columns:76px 1fr;gap:6px 12px;align-items:center;background:var(--papel)}
+.task .what{font-size:12px;font-weight:700;text-transform:none;color:var(--muted)}
+.task strong{display:block;font-size:16px;line-height:1.2}
+.task span{font-size:13px;color:var(--muted)}
+.task .btn{grid-column:1/-1}
+.drv-form{display:flex;flex-direction:column;gap:12px}
+.drv-form label{font-size:13px}
+.drv-form .fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.drv-form input,.drv-form select,.drv-form textarea{width:100%;min-width:0}
+.shot-in{border:2px dashed var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;background:var(--concreto);font-weight:600;font-size:14px;text-align:center}
+.shot-in input{position:absolute;width:1px;height:1px;opacity:0}
+.shot-in.has{border-style:solid;border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+
+/* MTR simulado */
+.vias{display:flex;gap:6px;flex-wrap:wrap}
+.mtr{background:#fff;color:#1b2328;border:1px solid #c9d0cd;padding:18px 20px;position:relative;font-size:13px;overflow:hidden}
+.mtr::after{content:"SIMULAÇÃO, SEM VALIDADE";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-24deg);font-size:38px;font-weight:800;color:rgba(179,48,42,.13);white-space:nowrap;pointer-events:none;letter-spacing:1px}
+.mtr .mh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border-bottom:2px solid #1b2328;padding-bottom:10px;margin-bottom:10px;flex-wrap:wrap}
+.mtr .mh strong{font-size:15px;display:block}
+.mtr .mh span{font-size:12px;color:#5a676e}
+.mtr .num{font-family:var(--stencil);font-size:20px}
+.mtr .via{background:#1b2328;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:3px}
+.mtr section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;padding:8px 0;border-bottom:1px solid #e3e7e5}
+.mtr section h5{grid-column:1/-1;margin:0 0 2px;font-size:12px;color:#5a676e;font-weight:600}
+.mtr section div{font-size:13px}
+.mtr section div em{font-style:normal;color:#5a676e;display:block;font-size:11px}
+.mtr .sig{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-top:26px}
+.mtr .sig div{border-top:1px solid #1b2328;padding-top:4px;font-size:11px;color:#5a676e;text-align:center}
+.api-note{background:var(--info-bg);border-radius:6px;padding:10px 14px;font-size:14px}
+.api-note code{font-size:13px;background:rgba(0,0,0,.06);padding:0 4px;border-radius:3px}
+
+/* diálogo */
+.overlay{position:fixed;inset:0;background:rgba(12,18,21,.55);display:none;align-items:flex-start;justify-content:center;padding:48px 16px;overflow:auto;z-index:10}
+.overlay.open{display:flex}
+.dialog{background:var(--papel);border-radius:6px;max-width:680px;width:100%;padding:24px;display:flex;flex-direction:column;gap:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);border-top:6px solid var(--amarelo)}
+@media (prefers-reduced-motion:no-preference){.overlay.open .dialog{animation:abrir .18s ease-out}@keyframes abrir{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}}
+.dtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.dtop h2{margin:0;font-size:24px;font-weight:800;font-variation-settings:"wdth" 110;line-height:1.1}
+.dtop p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.track{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.track div{font-size:12px;color:var(--muted);padding-top:8px;border-top:5px solid var(--line);line-height:1.25}
+.track div.done{border-top-color:var(--amarelo);color:var(--ink)}
+.track div.now{font-weight:700}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:7px 14px;font-size:15px;margin:0}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{position:relative;padding:0 0 14px 22px;border-left:2px solid var(--line);margin-left:5px}
+.timeline li:last-child{border-left-color:transparent;padding-bottom:0}
+.timeline li::before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:2px;background:var(--aco);transform:rotate(45deg)}
+.timeline li:last-child::before{background:var(--amarelo)}
+.timeline small{display:block;color:var(--muted);font-size:13px}
+h3.sec{margin:0;font-size:16px;font-weight:700}
+form{display:flex;flex-direction:column;gap:14px}
+label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:500}
+label.check{flex-direction:row;align-items:center;gap:8px}
+input,select,textarea{border:1.5px solid var(--line);background:var(--concreto);border-radius:4px;padding:9px 11px;font-size:15px;font-weight:400}
+textarea{min-height:70px;resize:vertical}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--aco);color:#fff;padding:11px 18px;border-radius:4px;font-size:15px;display:none;z-index:20;border-left:5px solid var(--amarelo);max-width:calc(100% - 32px)}
+
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr}
+  .scrolly{grid-template-columns:1fr;gap:0}
+  .stage-col{top:0;z-index:2;background:var(--concreto);padding:10px 0;order:-1}
+  .st{min-height:58vh}
+  .st:first-child{padding-top:4vh}
+  .feature,.feature.rev,.drv{grid-template-columns:1fr;gap:32px}
+  .phone,.phone.big{margin:0 auto}
+  .who-grid,.docs{grid-template-columns:1fr}
+  .app.on{grid-template-columns:1fr}
+  aside.rail{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px 16px}
+  aside.rail nav{flex-direction:row;flex-wrap:wrap}
+  aside.rail nav hr{display:none}
+  .rail-foot{display:none}
+  main.work{padding:20px 16px 48px}
+  .split{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat:nth-child(3){border-left:0}
+  .stat:nth-child(n+3){border-top:1px solid var(--line)}
+  .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .report-head{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .site-bar nav a:not(.btn){display:none}
+  .fields,.kv,.mtr section{grid-template-columns:1fr}
+  .track div{font-size:10px}
+  .phone,.phone.big{width:100%;max-width:340px}
+  .scard{font-size:13px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="refl" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#ffffff"/><rect width="3.5" height="7" fill="#d32f2f"/></pattern>
+</defs></svg>
+
+<!-- ================= SITE ================= -->
+<div class="site" id="site">
+  <header class="site-bar">
+    <a class="logo" href="#inicio" aria-label="RCC Isgroi, início"><svg viewBox="0 0 52 32" aria-hidden="true"><rect class="rim" x="0" y="4" width="52" height="5" rx="1.5"/><path d="M3 9H49L43 29H9Z" fill="var(--amarelo)"/><path d="M17 9L18.5 29M26 9V29M35 9L33.5 29" stroke="rgba(0,0,0,.22)" stroke-width="2"/><circle class="rim" cx="2.5" cy="14" r="2.5"/><circle class="rim" cx="49.5" cy="14" r="2.5"/></svg>RCC Isgroi</a>
+    <nav>
+      <a href="#como">Como funciona</a>
+      <a href="#motorista">Motorista</a>
+      <a href="#documentos">Documentos</a>
+      <a class="btn go sm" href="#painel">Abrir a demonstração</a>
+    </nav>
+  </header>
+
+  <div class="wrap">
+    <section class="hero">
+      <div class="copy">
+        <span class="place"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5a4.5 4.5 0 0 1 4.5 4.5c0 3.4-4.5 8.5-4.5 8.5S3.5 9.4 3.5 6A4.5 4.5 0 0 1 8 1.5z" fill="var(--amarelo)" stroke="var(--ink)" stroke-width="1"/></svg>Jundiaí e região</span>
+        <h1>Cada caçamba, da obra ao destino, com o comprovante no lugar.</h1>
+        <p class="lead">A locadora registra a entrega e a retirada, o destino confirma o recebimento e a construtora recebe o relatório da obra pronto, com cada CTR e MTR ligado à viagem certa.</p>
+        <div class="ctas"><a class="btn go" href="#painel">Abrir a demonstração</a><a class="btn" href="#como">Ver o caminho da caçamba</a></div>
+      </div>
+      <svg class="scene" id="heroScene" viewBox="0 0 600 420" role="img" aria-label="Caminhão poliguindaste chegando com uma caçamba laranja; outra caçamba azul está cheia na calçada de um prédio em obra, com a Serra do Japi ao fundo"></svg>
+    </section>
+
+    <section class="block" id="como">
+      <h2>O caminho de uma caçamba</h2>
+      <p class="intro">Role a página e acompanhe a caçamba C05 do pátio da locadora até a área de transbordo. Cada parada vira um registro no sistema.</p>
+      <div class="scrolly">
+        <div class="steps-col" id="steps">
+          <div class="st on" data-step="1"><span class="n">1</span><h3>A obra faz o pedido</h3><p>A construtora pede uma caçamba de 4 m³ para o Residencial Eloy Chaves, informando que o entulho é de alvenaria e concreto.</p></div>
+          <div class="st" data-step="2"><span class="n">2</span><h3>A locadora aceita</h3><p>No pátio, o operador escolhe a caçamba C05 e o motorista. A caçamba fica reservada e some da lista de livres.</p></div>
+          <div class="st" data-step="3"><span class="n">3</span><h3>O motorista instala</h3><p>Na calçada da obra, ele tira a foto e confirma. Local e horário são gravados, e o prazo combinado começa a contar.</p></div>
+          <div class="st" data-step="4"><span class="n">4</span><h3>A retirada sai documentada</h3><p>Caçamba cheia, o motorista informa volume e classe. O CTR é anexado e, quando exigido, o MTR é gerado a partir da ordem.</p></div>
+          <div class="st" data-step="5"><span class="n">5</span><h3>O destino confirma</h3><p>Na ATT, a carga passa pela balança. O peso e qualquer divergência entram na viagem, e a obra recebe a comprovação.</p></div>
+        </div>
+        <div class="stage-col">
+          <div class="stage" id="stage" data-step="1">
+            <svg id="stageSvg" viewBox="0 0 600 380" role="img" aria-label="Cena animada: pátio da locadora, obra no bairro Eloy Chaves e área de transbordo em Jundiaí"></svg>
+            <div class="scard" data-s="1"><i style="background:var(--warn)"></i><strong>Novo pedido</strong><span>Residencial Eloy Chaves, caçamba de 4 m³, Classe A.</span></div>
+            <div class="scard" data-s="2"><i style="background:var(--c-res)"></i><strong>C05 reservada</strong><span>Motorista João Ferreira, caminhão FTX-2B31.</span></div>
+            <div class="scard" data-s="3"><i style="background:var(--c-obra)"></i><strong>C05 instalada às 09:42</strong><span>Foto e local registrados. Prazo de 7 dias.</span></div>
+            <div class="scard" data-s="4"><i style="background:var(--c-trans)"></i><strong>C05 retirada, 4 m³</strong><span>CTR 2026/000451 anexado. MTR gerado.</span></div>
+            <div class="scard" data-s="5"><i style="background:var(--c-disp)"></i><strong>Recebida na ATT Jundiaí</strong><span>5,2 t na balança. Viagem comprovada.</span></div>
+          </div>
+          <div class="dots" id="dots" role="group" aria-label="Ir para uma etapa">
+            <button class="on" data-go="1">Pedido</button><button data-go="2">Aceite</button><button data-go="3">Instalação</button><button data-go="4">Retirada</button><button data-go="5">Destino</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="motorista">
+      <div class="feature">
+        <div class="phone" id="demoPhone" data-state="inicio" aria-label="Tela de exemplo do aplicativo do motorista">
+          <div class="phone-in">
+            <div class="ph-bar"><b>09:42</b><span class="ph-off">Sem sinal, salvo no celular</span></div>
+            <div class="ph-body">
+              <div class="ph-task" style="display:flex;flex-direction:column;gap:12px">
+                <p class="k">Ordem OS-103</p>
+                <h4>Instalar caçamba C05</h4>
+                <p>Residencial Eloy Chaves<br>Rua Exemplo, 1200, Eloy Chaves</p>
+                <div class="ph-photo" id="phPhoto">
+                  <span class="geo">-23,186 -46,927</span>
+                  <button class="ph-shot" type="button" data-ph="foto"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="var(--amarelo)"/><g fill="none" stroke="#1b2328" stroke-width="1.8"><rect x="7" y="10" width="14" height="10" rx="2"/><circle cx="14" cy="15" r="3"/><path d="M11 10l1.5-2h3L17 10"/></g></svg>Tirar foto da caçamba</button>
+                </div>
+                <ul class="ph-list"><li><i>✓</i>Foto da caçamba</li><li><i>✓</i>Local gravado pelo GPS</li><li><i>✓</i>Horário: 09:42</li></ul>
+                <button class="btn go block" type="button" data-ph="ok" id="phOk" disabled>Tire a foto para continuar</button>
+              </div>
+              <div class="ph-done">
+                <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="var(--ok)"/><path d="M19 33l9 9 17-19" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <strong>Instalação registrada</strong>
+                <p>A locadora e a construtora já veem a C05 na obra. Quando o sinal voltar, o celular envia sozinho.</p>
+                <button class="btn" type="button" data-ph="reset">Fazer de novo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h2 class="h2">O motorista registra tudo em poucos toques</h2>
+          <p class="intro">Experimente no celular ao lado: tire a foto e confirme a instalação. No sistema de verdade, essa informação vai na hora para o painel da locadora e para a construtora.</p>
+          <ul class="ticks">
+            <li><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="var(--amarelo)"/><g fill="none" stroke="#1b2328" stroke-width="1.8"><rect x="7" y="10" width="14" height="10" rx="2"/><circle cx="14" cy="15" r="3"/><path d="M11 10l1.5-2h3L17 10"/></g></svg><div><strong>Foto da caçamba no lugar</strong><span>Prova de onde e como ela foi deixada e retirada.</span></div></li>
+            <li><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="var(--amarelo)"/><g fill="none" stroke="#1b2328" stroke-width="1.8"><path d="M14 6.5a5 5 0 0 1 5 5c0 4-5 9.5-5 9.5s-5-5.5-5-9.5a5 5 0 0 1 5-5z"/><circle cx="14" cy="11.5" r="1.8"/></g></svg><div><strong>Local e horário automáticos</strong><span>O prazo da caçamba na obra começa a contar sozinho.</span></div></li>
+            <li><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="var(--amarelo)"/><g fill="none" stroke="#1b2328" stroke-width="1.8" stroke-linecap="round"><path d="M14 7v9M10 12.5l4 4 4-4M8 20h12"/></g></svg><div><strong>Funciona sem sinal</strong><span>Grava no celular e envia quando o sinal voltar.</span></div></li>
+          </ul>
+          <p style="margin-top:22px"><a class="btn" href="#app-motorista">Abrir o app do motorista na demonstração</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="para-quem">
+      <h2>Um registro só, visto por quem participa da viagem</h2>
+      <p class="intro">A caçamba passa por três empresas. Cada uma vê a parte que lhe cabe e ninguém vê os dados privados das outras.</p>
+      <div class="who-grid">
+        <div><svg class="ico" data-ico="truck" viewBox="0 0 330 140" aria-hidden="true"></svg><h3>Empresa de caçambas</h3><ul><li>Pátio, obras e caçambas em atraso numa tela só</li><li>Entrega e retirada registradas pelo motorista, com foto</li><li>Viagens sem CTR aparecem antes de virar multa</li></ul></div>
+        <div class="b"><svg class="ico" data-ico="obra" viewBox="0 0 120 100" aria-hidden="true"></svg><h3>Construtora</h3><ul><li>Pede caçamba pela obra e acompanha cada uma</li><li>Recebe o relatório da obra pronto, mesmo usando várias locadoras</li><li>Gera o MTR a partir da ordem, quando ele é exigido</li></ul></div>
+        <div class="c"><svg class="ico" data-ico="att" viewBox="0 0 120 100" aria-hidden="true"></svg><h3>Área de transbordo ou usina</h3><ul><li>Confirma o recebimento e a pesagem</li><li>Registra quando o resíduo não bate com o declarado</li><li>Emite o certificado de destinação ligado à viagem</li></ul></div>
+      </div>
+    </section>
+
+    <section class="block" id="relatorio-da-obra">
+      <div class="feature rev">
+        <div>
+          <h2 class="h2">O relatório da obra sai pronto</h2>
+          <p class="intro">Cada caçamba retirada entra no relatório com volume, peso na balança quando houver, destino e número do CTR. O que estiver faltando aparece marcado em vermelho.</p>
+          <ul class="ticks">
+            <li><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="var(--amarelo)"/><g fill="none" stroke="#1b2328" stroke-width="1.8"><rect x="8" y="6" width="12" height="16" rx="1.5"/><path d="M11 11h6M11 14.5h6M11 18h4"/></g></svg><div><strong>Uma obra, várias locadoras</strong><span>A construtora vê tudo junto, mesmo contratando empresas diferentes.</span></div></li>
+            <li><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="var(--amarelo)"/><g fill="none" stroke="#1b2328" stroke-width="1.8" stroke-linecap="round"><path d="M8 20h12M10 16v-5M14 16V8M18 16v-3"/></g></svg><div><strong>Volume e peso separados</strong><span>Nada de conversão inventada. Peso só entra com pesagem real.</span></div></li>
+          </ul>
+        </div>
+        <div class="sheet-wrap">
+          <article class="sheet" id="sheet" aria-label="Exemplo de relatório da obra">
+            <header><div><h3>Residencial Eloy Chaves</h3><p>Construtora Alfa, relatório de resíduos de outubro</p></div><span class="pend">1 documento pendente</span></header>
+            <div class="figs3"><div><b>6</b><span>caçambas retiradas</span></div><div><b>26 m³</b><span>volume declarado</span></div><div><b>31,4 t</b><span>pesado no destino</span></div></div>
+            <table><thead><tr><th>Ordem</th><th>Caçamba</th><th>Resíduo</th><th class="r">Volume</th><th>Destino</th><th>CTR</th></tr></thead><tbody>
+              <tr><td>OS-088</td><td><span class="tag">C04</span></td><td>Classe A</td><td class="r">4 m³</td><td>Usina de RCC</td><td>2026/000097</td></tr>
+              <tr><td>OS-094</td><td><span class="tag">C11</span></td><td>Classe B</td><td class="r">5 m³</td><td>ATT Jundiaí</td><td>2026/000109</td></tr>
+              <tr><td>OS-101</td><td><span class="tag">C03</span></td><td>Classe A</td><td class="r">4 m³</td><td>Usina de RCC</td><td>2026/000123</td></tr>
+              <tr><td>OS-109</td><td><span class="tag">C08</span></td><td>Classe A</td><td class="r">4 m³</td><td>ATT Jundiaí</td><td><span class="pend">Pendente</span></td></tr>
+            </tbody></table>
+            <footer>Dados de exemplo. Gerado pelo RCC Isgroi para a Construtora Alfa.</footer>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="documentos">
+      <h2>Os documentos certos, preenchidos a partir da viagem</h2>
+      <p class="intro">O sistema já sabe quem gerou, quem transportou, para onde foi e quanto. Por isso consegue montar o MTR sozinho e guardar o CTR e o CDF na viagem certa.</p>
+      <div class="docs">
+        <div class="doc"><b>CTR</b><small>Prefeitura de Jundiaí</small><p>Controle de transporte do entulho na cidade, emitido pela transportadora e baixado pelo destino. O número e o comprovante ficam anexados à retirada.</p></div>
+        <div class="doc"><b>MTR</b><small>SIGOR-MTR, CETESB</small><p>Exigido para grandes geradores e resíduos perigosos. A CETESB tem API oficial e ambiente de testes; nesta demonstração ele é gerado como simulação.</p></div>
+        <div class="doc"><b>CDF</b><small>Emitido pelo destinador</small><p>Certificado de destinação final, quando aplicável. Fecha a comprovação da viagem.</p></div>
+      </div>
+      <p class="note-legal">As exigências mudam conforme o município, o destino e a classe do resíduo. Nada nesta demonstração tem valor oficial; confirme sempre nos portais da Prefeitura e da CETESB.</p>
+    </section>
+
+    <section class="final">
+      <h2>Veja uma operação de exemplo funcionando</h2>
+      <div class="btns"><a class="btn" href="#painel">Abrir o painel</a><a class="btn alt" href="#app-motorista">Abrir o app do motorista</a></div>
+    </section>
+    <footer class="site-foot">RCC Isgroi. Protótipo de TCC para rastreabilidade de resíduos da construção civil em Jundiaí.</footer>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div class="app" id="app">
+  <aside class="rail">
+    <a class="logo" href="#inicio" aria-label="Voltar ao site"><svg viewBox="0 0 52 32" aria-hidden="true"><rect class="rim" x="0" y="4" width="52" height="5" rx="1.5"/><path d="M3 9H49L43 29H9Z" fill="var(--amarelo)"/><path d="M17 9L18.5 29M26 9V29M35 9L33.5 29" stroke="rgba(0,0,0,.22)" stroke-width="2"/><circle class="rim" cx="2.5" cy="14" r="2.5"/><circle class="rim" cx="49.5" cy="14" r="2.5"/></svg>RCC Isgroi</a>
+    <nav id="nav">
+      <a href="#painel" data-v="painel">Painel</a>
+      <a href="#ordens" data-v="ordens">Ordens de serviço <span class="badge" id="cnt"></span></a>
+      <a href="#cacambas" data-v="cacambas">Caçambas</a>
+      <a href="#relatorio" data-v="relatorio">Relatório por obra</a>
+      <hr>
+      <a href="#app-motorista" data-v="app-motorista">App do motorista</a>
+    </nav>
+    <div class="rail-foot"><span>Conectado como<br><strong>Transportadora Exemplo</strong></span><a href="#inicio">Voltar ao site</a></div>
+  </aside>
+  <main class="work" id="main"></main>
+</div>
+
+<div class="overlay" id="overlay"><div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+/* ---------- desenhos ---------- */
+function cac(id,color,opt){opt=opt||{};
+  const rub=opt.cheia?`<path d="M10 15L22 3L36 10L52 -2L70 8L88 -3L104 7L120 1L131 15Z" fill="var(--estrutura)"/><rect x="40" y="0" width="15" height="8" fill="var(--tijolo)" transform="rotate(-14 47 4)"/><rect x="92" y="3" width="13" height="7" fill="var(--tijolo)" transform="rotate(16 98 6)"/><rect x="66" y="-1" width="10" height="6" fill="#c9cfd0" transform="rotate(8 71 2)"/>`:"";
+  return `${rub}<path d="M6 15H134L118 70H22Z" fill="${color}"/>
+  <path d="M40 15L45 70M70 15V70M100 15L95 70" stroke="rgba(0,0,0,.17)" stroke-width="4"/>
+  <path d="M8 15H132L130 22H10Z" fill="rgba(255,255,255,.14)"/>
+  <rect x="1" y="9" width="138" height="9" rx="2" fill="${color}"/><rect x="1" y="9" width="138" height="9" rx="2" fill="rgba(0,0,0,.34)"/>
+  <rect x="14" y="22" width="12" height="17" fill="url(#refl)"/><rect x="114" y="22" width="12" height="17" fill="url(#refl)"/>
+  <circle cx="4" cy="31" r="5.5" fill="#2b3b46"/><circle cx="136" cy="31" r="5.5" fill="#2b3b46"/>
+  <rect x="30" y="70" width="16" height="6" rx="1" fill="#2b3b46"/><rect x="94" y="70" width="16" height="6" rx="1" fill="#2b3b46"/>
+  ${id?`<text class="stc" x="70" y="55" text-anchor="middle">${id}</text>`:""}`;
+}
+function cacSVG(id,s,cap,cheia){return `<svg class="bin-svg" viewBox="-6 -8 152 88" role="img" aria-label="Caçamba ${id}, ${CAC[s]}${cap?", "+cap+" m³":""}">${cac(id,`var(${CAC_COR[s]})`,{cheia})}</svg>`;}
+function truck(cargo){
+  const roda=x=>`<path d="M${x-23} 113A23 23 0 0 1 ${x+23} 113Z" fill="#2b3b46"/><circle cx="${x}" cy="118" r="17" fill="#151c1f"/><circle cx="${x}" cy="118" r="11" fill="#2a3338"/><circle cx="${x}" cy="118" r="7" fill="#9aa5a9"/><circle cx="${x}" cy="118" r="2.4" fill="#151c1f"/>`;
+  return `<rect x="72" y="100" width="250" height="13" rx="2" fill="#2b3b46"/><rect x="96" y="96" width="210" height="5" fill="#45555f"/>
+  ${cargo||""}
+  <path d="M312 102L242 22" stroke="#b58c00" stroke-width="9" stroke-linecap="round"/>
+  <path d="M286 110L280 64" stroke="#9aa5a9" stroke-width="7" stroke-linecap="round"/><path d="M286 110L283 86" stroke="#6c787e" stroke-width="9" stroke-linecap="round"/>
+  <path d="M320 104L250 18" stroke="var(--amarelo)" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="318" cy="104" r="7" fill="#2b3b46"/><circle cx="249" cy="19" r="4" fill="#2b3b46"/>
+  <rect x="84" y="34" width="6" height="64" rx="2" fill="#5a676e"/><rect x="83" y="30" width="8" height="6" rx="1" fill="#3b464c"/>
+  <path d="M8 113V76L22 46Q24 42 29 42H82V113Z" fill="#f1f4f5" stroke="#c3ccd0" stroke-width="1.5"/>
+  <path d="M14 76L25 52Q26 50 29 50H44V76Z" fill="#7fa3b5"/><path d="M18 70L27 54" stroke="#b8cfda" stroke-width="3"/>
+  <rect x="50" y="50" width="26" height="24" rx="2" fill="#7fa3b5"/>
+  <path d="M47 50V110" stroke="#c3ccd0" stroke-width="1.5"/>
+  <rect x="8" y="82" width="74" height="6" fill="var(--amarelo)"/>
+  <rect x="60" y="92" width="11" height="3" rx="1.5" fill="#8a959b"/>
+  <path d="M20 54H11V68" stroke="#2b3b46" stroke-width="3" fill="none"/><rect x="7" y="64" width="6" height="10" rx="1" fill="#2b3b46"/>
+  <rect x="2" y="100" width="34" height="12" rx="3" fill="#2b3b46"/>
+  <rect x="4" y="90" width="9" height="7" rx="1.5" fill="#ffd54a"/>
+  <path d="M15 92h10M15 95h10" stroke="#9aa5a9" stroke-width="1.5"/>
+  ${roda(42)}${roda(232)}${roda(272)}`;
+}
+const cargoAt=(inner)=>`<g transform="translate(118 24)">${inner}</g><path d="M248 20L126 57M248 20L256 57" stroke="#4a565c" stroke-width="2.2" stroke-dasharray="4 3" fill="none"/>`;
+function predio(x,b){
+  let s=`<g fill="var(--tijolo)"><rect x="${x}" y="${b-40}" width="180" height="40"/><rect x="${x}" y="${b-80}" width="180" height="40"/><rect x="${x}" y="${b-120}" width="90" height="40"/></g><g fill="var(--asfalto)" opacity=".72">`;
+  [[0,40],[1,80]].forEach(([i,o])=>{for(let k=0;k<4;k++)s+=`<rect x="${x+16+k*42}" y="${b-o+10}" width="18" height="20"/>`});
+  s+=`<rect x="${x+16}" y="${b-110}" width="18" height="20"/><rect x="${x+56}" y="${b-110}" width="18" height="20"/></g><g fill="var(--estrutura)">`;
+  for(let i=0;i<5;i++)s+=`<rect x="${x-6}" y="${b-8-i*40}" width="192" height="8"/>`;
+  [0,86,172].forEach(c=>s+=`<rect x="${x+c}" y="${b-168}" width="9" height="168"/>`);
+  s+=`</g><g stroke="var(--estrutura)" stroke-width="2"><path d="M${x-22} ${b-178}V${b}M${x-12} ${b-178}V${b}"/>`;
+  for(let i=0;i<5;i++)s+=`<path d="M${x-26} ${b-20-i*36}H${x-6}"/>`;
+  return s+`</g>`;
+}
+function grua(x,b,l,r){
+  let z="";for(let y=b;y>b-262;y-=18)z+=`L${(Math.round((b-y)/18)%2?x:x+12)} ${y}`;
+  return `<g stroke="var(--aco)" fill="none"><path d="M${x} ${b}V${b-264}M${x+12} ${b}V${b-264}" stroke-width="2.5"/><path d="M${x} ${b}${z}" stroke-width="1.4"/><path d="M${x+6} ${b-290}L${x-l} ${b-266}M${x+6} ${b-290}L${x+r} ${b-266}M${x} ${b-264}L${x+6} ${b-290}L${x+12} ${b-264}" stroke-width="1.5"/></g>
+  <rect x="${x-l}" y="${b-268}" width="${l+r}" height="9" fill="var(--amarelo)"/><rect x="${x+r-34}" y="${b-259}" width="30" height="18" fill="var(--aco)"/><rect x="${x-6}" y="${b-259}" width="24" height="16" fill="var(--aco)"/>
+  <path d="M${x-l+40} ${b-259}V${b-200}" stroke="var(--aco)" stroke-width="1.5"/><rect x="${x-l+30}" y="${b-200}" width="20" height="9" fill="var(--estrutura)"/>`;
+}
+function serra(w,y){let d=`M0 ${y}`;for(let i=0;i<=w;i+=150)d+=` C${i+40} ${y-34-(i%300?10:28)} ${i+90} ${y-50+(i%450?0:18)} ${i+150} ${y-18-(i%300?6:20)}`;return `<path d="${d} V${y+200} H0Z" fill="var(--serra)"/>`;}
+function skyline(x0,x1,base){let s="",x=x0,k=0;while(x<x1){const w=30+(k*17)%34,h=60+(k*37)%120;s+=`<rect x="${x}" y="${base-h}" width="${w}" height="${h}"/>`;x+=w+6+(k*11)%14;k++;}return `<g fill="var(--skyline)">${s}</g>`;}
+
+/* ---------- dados ---------- */
+const DAY=864e5, PRAZO=7;
+const CLASSES=["Classe A: alvenaria, concreto, solo","Classe B: madeira, plástico, metal, gesso","Classe C: sem reciclagem viável","Classe D: perigosos, exige análise"];
+const IBAMA={A:"17 09 04: mistura de resíduos de construção e demolição",B:"17 02 01: madeira",C:"17 09 04: mistura de resíduos de construção e demolição",D:"17 09 03*: resíduos de construção contendo substâncias perigosas"};
+const ETAPAS=["solicitado","aceito","instalada","retirada","recebida"];
+const ETAPA={solicitado:"Pedido",aceito:"Aceite",instalada:"Instalada",retirada:"Retirada",recebida:"Recebida"};
+const ETAPA_LONGA={solicitado:"Pedido recebido",aceito:"Pedido aceito",instalada:"Instalada na obra",retirada:"Retirada da obra",recebida:"Recebida no destino"};
+const CAC={disponivel:"Disponível",reservada:"Reservada",na_obra:"Na obra",vencida:"Prazo vencido",em_transporte:"Em transporte",manutencao:"Manutenção"};
+const CAC_COR={disponivel:"--c-disp",reservada:"--c-res",na_obra:"--c-obra",vencida:"--c-venc",em_transporte:"--c-trans",manutencao:"--c-man"};
+const CAC_PILL={disponivel:"p-ok",reservada:"p-warn",na_obra:"p-info",vencida:"p-bad",em_transporte:"p-warn",manutencao:"p-idle"};
+function ago(days,h){const d=new Date(Date.now()-days*DAY);d.setHours(h||8,Math.round(days*37)%60,0,0);return d.toISOString();}
+function seed(){
+  const caps=[4,4,5,4,5,4,5,3,4,5,4,3];
+  return {seq:110,drv:"M2",
+    cacambas:caps.map((c,i)=>({id:"C"+String(i+1).padStart(2,"0"),cap:c,manutencao:i===10})),
+    obras:[
+      {id:"O1",nome:"Residencial Eloy Chaves",curto:"Eloy Chaves",gerador:"Construtora Alfa",cnpj:"00.000.001/0001-91",endereco:"Rua Exemplo, 1200, Eloy Chaves, Jundiaí"},
+      {id:"O2",nome:"Edifício Comercial Anhangabaú",curto:"Anhangabaú",gerador:"Construtora Beta",cnpj:"00.000.002/0001-72",endereco:"Av. Exemplo, 450, Anhangabaú, Jundiaí"},
+      {id:"O3",nome:"Reforma Loja Vila Arens",curto:"Vila Arens",gerador:"Gama Reformas",cnpj:"00.000.003/0001-53",endereco:"Rua Modelo, 88, Vila Arens, Jundiaí"}],
+    motoristas:[{id:"M1",nome:"João Ferreira",placa:"FTX-2B31"},{id:"M2",nome:"Marcos Lima",placa:"GHK-7C02"},{id:"M3",nome:"Paulo Santos",placa:"DRT-4E19"}],
+    destinos:["ATT Jundiaí","Usina de reciclagem de RCC","Aterro de inertes"],
+    ordens:[
+      {id:"OS-101",obra:"O1",classe:CLASSES[0],cap:4,status:"recebida",cacamba:"C03",motorista:"M1",volume:4,massa:5200,destino:"Usina de reciclagem de RCC",ctr:"2026/000123",div:"",
+        ev:[["solicitado",ago(14,8),"Construtora Alfa"],["aceito",ago(14,10),"Operador"],["instalada",ago(13,9),"João Ferreira","Foto anexada"],["retirada",ago(9,15),"João Ferreira","4 m³, Classe A"],["recebida",ago(9,17),"Usina de reciclagem","Pesagem de 5.200 kg"]]},
+      {id:"OS-102",obra:"O1",classe:CLASSES[0],cap:4,status:"instalada",cacamba:"C01",motorista:"M2",
+        ev:[["solicitado",ago(10,7),"Construtora Alfa"],["aceito",ago(10,9),"Operador"],["instalada",ago(9,11),"Marcos Lima","Foto anexada"]]},
+      {id:"OS-103",obra:"O2",classe:CLASSES[0],cap:5,status:"instalada",cacamba:"C05",motorista:"M3",
+        ev:[["solicitado",ago(3,8),"Construtora Beta"],["aceito",ago(3,9),"Operador"],["instalada",ago(2,10),"Paulo Santos"]]},
+      {id:"OS-104",obra:"O2",classe:CLASSES[1],cap:5,status:"retirada",cacamba:"C07",motorista:"M1",volume:5,destino:"ATT Jundiaí",ctr:"",
+        ev:[["solicitado",ago(6,8),"Construtora Beta"],["aceito",ago(6,9),"Operador"],["instalada",ago(5,10),"João Ferreira"],["retirada",ago(0.2,9),"João Ferreira","5 m³, Classe B, sem CTR"]]},
+      {id:"OS-105",obra:"O3",classe:CLASSES[0],cap:4,status:"aceito",cacamba:"C09",motorista:"M2",
+        ev:[["solicitado",ago(1,14),"Gama Reformas"],["aceito",ago(1,16),"Operador"]]},
+      {id:"OS-106",obra:"O3",classe:CLASSES[0],cap:3,status:"solicitado",ev:[["solicitado",ago(0.1,8),"Gama Reformas"]]},
+      {id:"OS-107",obra:"O1",classe:CLASSES[0],cap:5,status:"solicitado",ev:[["solicitado",ago(0.05,9),"Construtora Alfa"]]},
+      {id:"OS-108",obra:"O2",classe:CLASSES[0],cap:4,status:"recebida",cacamba:"C02",motorista:"M3",volume:4,massa:3900,destino:"ATT Jundiaí",ctr:"2026/000131",div:"Declarado como Classe A; havia gesso misturado (Classe B).",
+        ev:[["solicitado",ago(11,8),"Construtora Beta"],["aceito",ago(11,9),"Operador"],["instalada",ago(10,10),"Paulo Santos"],["retirada",ago(6,14),"Paulo Santos","4 m³, Classe A"],["recebida",ago(6,16),"ATT Jundiaí","Divergência de classificação"]]}
+    ]};
+}
+const KEY="rcc-isgroi-jundiai-v4";
+let S; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.ordens) S=seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=iso=>{const d=new Date(iso);return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"short"}).replace(".","")+", "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})};
+const hora=iso=>new Date(iso).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+const obra=id=>S.obras.find(o=>o.id===id)||{};
+const mot=id=>S.motoristas.find(m=>m.id===id)||{};
+const evT=(o,t)=>{const e=o.ev.find(x=>x[0]===t);return e?e[1]:null};
+const dias=o=>{const t=evT(o,"instalada");return t?Math.floor((Date.now()-new Date(t))/DAY):0};
+const classeCurta=c=>c.split(":")[0];
+const temDoc=o=>["retirada","recebida"].includes(o.status);
+function cacStatus(c){
+  const o=S.ordens.find(x=>x.cacamba===c.id&&["aceito","instalada","retirada"].includes(x.status));
+  if(o){ if(o.status==="aceito") return {s:"reservada",o};
+    if(o.status==="instalada") return {s:dias(o)>PRAZO?"vencida":"na_obra",o};
+    return {s:"em_transporte",o}; }
+  return {s:c.manutencao?"manutencao":"disponivel",o:null};
+}
+function osPill(o){
+  if(o.status==="recebida") return o.ctr?'<span class="pill p-ok">Comprovada</span>':'<span class="pill p-warn">Falta documento</span>';
+  if(o.status==="instalada"&&dias(o)>PRAZO) return '<span class="pill p-bad">Prazo vencido</span>';
+  const m={solicitado:"p-warn",aceito:"p-info",instalada:"p-info",retirada:"p-warn"};
+  return `<span class="pill ${m[o.status]}">${ETAPA_LONGA[o.status]}</span>`;
+}
+function docCell(o){
+  if(!temDoc(o)) return '<span style="color:var(--muted)">Ainda não se aplica</span>';
+  return o.ctr?`CTR ${esc(o.ctr)}`:'<span class="pill p-bad">CTR pendente</span>';
+}
+
+/* ---------- site: cenas ---------- */
+function heroScene(){
+  $("#heroScene").innerHTML=`<rect width="600" height="420" fill="var(--ceu)"/>${serra(700,210)}${skyline(0,330,320)}
+  ${grua(486,320,112,100)}${predio(340,320)}
+  <rect x="0" y="320" width="600" height="18" fill="var(--calcada)"/><rect x="0" y="338" width="600" height="82" fill="var(--asfalto)"/>
+  <line x1="0" y1="392" x2="600" y2="392" stroke="var(--amarelo)" stroke-width="5" stroke-dasharray="34 26" opacity=".7"/>
+  <g transform="translate(372 260) scale(.88)">${cac("C05","var(--c-obra)",{cheia:true})}</g>
+  <g class="drive"><g transform="translate(18 282) scale(.8)">${truck(cargoAt(cac("C07","var(--c-trans)",{cheia:true})))}</g></g>
+  <g class="pop a"><line x1="440" y1="226" x2="436" y2="252" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <rect x="352" y="168" width="232" height="58" rx="8" fill="var(--papel)" stroke="var(--line)"/><circle cx="374" cy="197" r="9" fill="var(--c-obra)"/>
+    <text class="t-b" x="392" y="193">C05 cheia em Eloy Chaves</text><text class="t-s" x="392" y="212">Retirada agendada para hoje</text></g>
+  <g class="pop b"><line x1="150" y1="238" x2="160" y2="268" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <rect x="18" y="180" width="244" height="58" rx="8" fill="var(--papel)" stroke="var(--line)"/><circle cx="40" cy="209" r="9" fill="var(--c-trans)"/>
+    <text class="t-b" x="58" y="205">C07 a caminho da ATT</text><text class="t-s" x="58" y="224">5 m³, Classe A, CTR e MTR anexados</text></g>`;
+}
+function stageScene(){
+  const B=290, parked=[["C02",250],["C03",345],["C04",440]].map(([id,x])=>`<g transform="translate(${x} ${B-50}) scale(.62)">${cac(id,"var(--c-disp)")}</g>`).join("");
+  $("#stageSvg").innerHTML=`<rect width="600" height="380" fill="var(--ceu)"/>
+  <g class="far">${serra(1300,190)}</g>
+  <g class="world">
+    ${skyline(560,1180,B)}${skyline(1560,1720,B)}
+    <!-- pátio -->
+    <rect x="24" y="${B-118}" width="200" height="118" fill="var(--estrutura)"/><path d="M14 ${B-118}L124 ${B-150}L234 ${B-118}Z" fill="var(--aco)"/>
+    <rect x="70" y="${B-70}" width="90" height="70" fill="var(--asfalto)" opacity=".6"/>
+    <rect x="40" y="${B-108}" width="168" height="28" rx="3" fill="var(--aco)"/><text x="124" y="${B-89}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Pátio da locadora</text>
+    ${parked}
+    <!-- obra -->
+    ${grua(1092,B,120,90)}${predio(880,B)}
+    <rect x="898" y="${B-150}" width="150" height="24" rx="3" fill="var(--amarelo)"/><text x="973" y="${B-133}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1b2328">Residencial Eloy Chaves</text>
+    <!-- ATT -->
+    <rect x="1186" y="${B-112}" width="168" height="30" rx="3" fill="var(--c-disp)"/><text x="1270" y="${B-92}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">ATT Jundiaí</text>
+    <rect x="1190" y="${B-82}" width="8" height="82" fill="var(--aco)"/><rect x="1342" y="${B-82}" width="8" height="82" fill="var(--aco)"/>
+    <rect x="1536" y="${B-96}" width="96" height="96" fill="var(--papel)" stroke="var(--line)"/><rect x="1552" y="${B-80}" width="28" height="22" fill="#7fa3b5"/><text x="1584" y="${B-30}" text-anchor="middle" font-size="12" fill="var(--muted)">Balança</text>
+    <path d="M1640 ${B}L1672 ${B-56}L1700 ${B-40}L1730 ${B-70}L1760 ${B}Z" fill="var(--estrutura)"/><path d="M1600 ${B}L1626 ${B-30}L1650 ${B}Z" fill="var(--tijolo)"/>
+    <!-- chão -->
+    <rect x="-20" y="${B}" width="1800" height="16" fill="var(--calcada)"/><rect x="-20" y="${B+16}" width="1800" height="80" fill="var(--asfalto)"/>
+    <rect x="1210" y="${B+18}" width="300" height="7" fill="#5d6a6e"/>
+    <line x1="-20" y1="${B+56}" x2="1800" y2="${B+56}" stroke="var(--amarelo)" stroke-width="5" stroke-dasharray="34 26" opacity=".7"/>
+    <g class="curb"><g transform="translate(690 ${B-62}) scale(.8)">${cac("C05","var(--c-obra)",{cheia:true})}</g></g>
+    <g class="tk">${truck(`<g class="cg cg-res">${cargoAt(cac("C05","var(--c-res)"))}</g><g class="cg cg-full">${cargoAt(cac("C05","var(--c-trans)",{cheia:true}))}</g>`)}</g>
+  </g>`;
+}
+function icons(){
+  document.querySelectorAll("[data-ico]").forEach(el=>{
+    const k=el.dataset.ico;
+    if(k==="truck") el.innerHTML=truck(cargoAt(cac("","var(--amarelo)")));
+    if(k==="obra") el.innerHTML=`<g transform="translate(26 6) scale(.42)">${predio(0,220).replace(/var\(--estrutura\)/g,"var(--c-obra)")}</g><path d="M104 96V8" stroke="var(--aco)" stroke-width="3"/><rect x="64" y="6" width="54" height="5" fill="var(--amarelo)"/><path d="M76 11v26" stroke="var(--aco)" stroke-width="1.5"/><rect x="72" y="37" width="8" height="5" fill="var(--aco)"/>`;
+    if(k==="att") el.innerHTML=`<path d="M4 96L40 50L76 96Z" fill="var(--estrutura)"/><path d="M26 96L44 72L62 96Z" fill="var(--tijolo)"/><path d="M58 84L112 30" stroke="var(--c-disp)" stroke-width="9" stroke-linecap="round"/><circle cx="60" cy="82" r="5" fill="var(--aco)"/><circle cx="110" cy="32" r="5" fill="var(--aco)"/><rect x="96" y="14" width="12" height="9" fill="var(--tijolo)" transform="rotate(-20 102 18)"/><rect x="80" y="38" width="10" height="8" fill="var(--estrutura)"/><path d="M0 98h120" stroke="var(--aco)" stroke-width="4"/>`;
+  });
+}
+function setStep(n){
+  const st=$("#stage"); if(!st||st.dataset.step==String(n)) return;
+  st.dataset.step=n;
+  document.querySelectorAll(".st").forEach(e=>e.classList.toggle("on",e.dataset.step==n));
+  document.querySelectorAll("#dots button").forEach(b=>b.classList.toggle("on",b.dataset.go==n));
+}
+let io;
+function scrollyInit(){
+  if(io) return;
+  if(!("IntersectionObserver" in window)) return;
+  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting) setStep(e.target.dataset.step)}),{rootMargin:"-45% 0px -45% 0px"});
+  document.querySelectorAll(".st").forEach(e=>io.observe(e));
+  const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("play");so.unobserve(e.target)}}),{rootMargin:"0px 0px 10% 0px"});
+  so.observe($("#sheet"));
+}
+
+/* ---------- rotas ---------- */
+const views={painel,ordens,cacambas,relatorio,"app-motorista":appMotorista};
+let filtro="andamento", obraSel="O1", drvTask=null;
+function route(){
+  const v=(location.hash||"#inicio").slice(1);
+  const isApp=!!views[v];
+  $("#site").classList.toggle("on",!isApp);
+  $("#app").classList.toggle("on",isApp);
+  if(!isApp){scrollyInit(); if(v&&v!=="inicio"){const el=document.getElementById(v); if(el) el.scrollIntoView();} return;}
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
+  const n=S.ordens.filter(o=>o.status==="solicitado").length;
+  $("#cnt").textContent=n; $("#cnt").style.display=n?"":"none";
+  $("#main").innerHTML=`<div class="demo-note"><span><b>Demonstração</b> com empresas e obras fictícias em Jundiaí. Nada é enviado à Prefeitura nem à CETESB.</span><button class="btn ghost" data-act="reset">Recomeçar do zero</button></div>`+views[v]();
+}
+function rerender(){const y=window.scrollY;route();window.scrollTo(0,y);}
+
+/* ---------- telas do app ---------- */
+function painel(){
+  const st=S.cacambas.map(c=>({c,...cacStatus(c)}));
+  const n=k=>st.filter(x=>x.s===k).length;
+  const venc=st.filter(x=>x.s==="vencida");
+  const pedidos=S.ordens.filter(o=>o.status==="solicitado");
+  const semDoc=S.ordens.filter(o=>temDoc(o)&&!o.ctr);
+  const al=[];
+  venc.forEach(x=>al.push(["i-bad",`${x.c.id} passou do prazo`,`${obra(x.o.obra).nome}, há ${dias(x.o)} dias. O combinado é ${PRAZO}.`,x.o.id,"Ver ordem"]));
+  semDoc.forEach(o=>al.push(["i-bad",`${o.id} sem CTR`,`Caçamba ${o.cacamba} já saiu da obra e o comprovante não foi anexado.`,o.id,"Anexar CTR"]));
+  pedidos.forEach(o=>al.push(["i-warn",`Novo pedido de ${obra(o.obra).gerador}`,`${obra(o.obra).nome}, caçamba de ${o.cap} m³.`,o.id,"Aceitar pedido"]));
+  S.ordens.filter(o=>o.div).forEach(o=>al.push(["i-info",`Divergência em ${o.id}`,o.div,o.id,"Ver ordem"]));
+  const h=new Date().getHours(), saud=h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";
+  return `
+  <div class="head"><div><h1>${saud}, operação</h1><p>${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}, Jundiaí</p></div>
+  <div class="actions"><button class="btn go" data-act="nova">Registrar pedido</button></div></div>
+  <div class="stats">
+    <div class="stat"><b>${n("na_obra")+n("vencida")}</b><span>caçambas nas obras</span></div>
+    <div class="stat ${venc.length?"bad":""}"><b>${venc.length}</b><span>passaram do prazo</span></div>
+    <div class="stat"><b>${n("disponivel")}</b><span>livres no pátio</span></div>
+    <div class="stat ${semDoc.length?"bad":""}"><b>${semDoc.length}</b><span>viagens sem CTR</span></div>
+  </div>
+  <div class="split">
+    <section class="panel"><h2>Para resolver hoje <small>${al.length} ${al.length===1?"item":"itens"}</small></h2>
+      <div class="alerts">${al.length?al.map(a=>`<div class="alert"><i class="${a[0]}"></i><div><strong>${esc(a[1])}</strong><span>${esc(a[2])}</span></div><button class="btn sm" data-os="${a[3]}">${a[4]}</button></div>`).join(""):'<p class="empty">Tudo em dia. Nenhuma pendência agora.</p>'}</div>
+    </section>
+    <section class="panel"><h2>Onde estão as caçambas <small>${S.cacambas.length} no total</small></h2>
+      <div class="yard">${st.map(x=>`<button data-cac="${x.c.id}">${cacSVG(x.c.id,x.s,x.c.cap,x.s==="vencida"||x.s==="em_transporte")}<span class="where">${CAC[x.s]}<em>${x.o?esc(obra(x.o.obra).curto)+(x.o.status==="instalada"?`, ${dias(x.o)} dias`:""):(x.c.manutencao?"Oficina":"Pátio")}, ${x.c.cap} m³</em></span></button>`).join("")}</div>
+      <div class="legend">${Object.keys(CAC).map(k=>`<span><i style="background:var(${CAC_COR[k]})"></i>${CAC[k]}</span>`).join("")}</div>
+    </section>
+  </div>`;
+}
+function ordens(){
+  const F={andamento:["Em andamento",o=>o.status!=="recebida"],pedido:["Pedidos novos",o=>o.status==="solicitado"],obra:["Nas obras",o=>["aceito","instalada"].includes(o.status)],semdoc:["Sem CTR",o=>temDoc(o)&&!o.ctr],todas:["Todas",()=>true]};
+  const L=S.ordens.filter(F[filtro][1]).sort((a,b)=>b.id.localeCompare(a.id));
+  return `
+  <div class="head"><div><h1>Ordens de serviço</h1><p>Cada ordem acompanha uma caçamba do pedido até o destino.</p></div>
+  <div class="actions"><button class="btn go" data-act="nova">Registrar pedido</button></div></div>
+  <div class="chips" role="group" aria-label="Filtrar ordens">${Object.keys(F).map(k=>`<button class="chip ${k===filtro?"on":""}" data-f="${k}" aria-pressed="${k===filtro}">${F[k][0]}<b>${S.ordens.filter(F[k][1]).length}</b></button>`).join("")}</div>
+  <div class="tablewrap"><table><thead><tr><th>Ordem</th><th>Obra</th><th>Resíduo</th><th class="r">Tamanho</th><th>Caçamba</th><th>Situação</th><th>CTR</th><th>MTR</th><th>Atualizado em</th></tr></thead><tbody>
+  ${L.length?L.map(o=>`<tr data-os="${o.id}" tabindex="0"><td><strong>${o.id}</strong></td><td>${esc(obra(o.obra).nome)}</td><td>${classeCurta(o.classe)}</td><td class="r">${o.cap} m³</td><td>${o.cacamba?`<span class="tag">${o.cacamba}</span>`:'<span style="color:var(--muted)">A definir</span>'}</td><td>${osPill(o)}</td><td>${docCell(o)}</td><td>${o.mtr?'<span class="pill p-info">Simulado</span>':'<span style="color:var(--muted)">—</span>'}</td><td>${fmt(o.ev[o.ev.length-1][1])}</td></tr>`).join(""):`<tr><td colspan="9" class="empty">Nenhuma ordem neste filtro.</td></tr>`}
+  </tbody></table></div>`;
+}
+function cacambas(){
+  return `
+  <div class="head"><div><h1>Caçambas</h1><p>Cada caçamba guarda o histórico de todas as viagens que já fez.</p></div></div>
+  <div class="tablewrap"><table><thead><tr><th>Caçamba</th><th class="r">Tamanho</th><th>Situação</th><th>Onde está</th><th class="r">Dias na obra</th><th class="r">Viagens</th></tr></thead><tbody>
+  ${S.cacambas.map(c=>{const x=cacStatus(c);return `<tr data-cac="${c.id}" tabindex="0"><td><span class="tag">${c.id}</span></td><td class="r">${c.cap} m³</td><td><span class="pill ${CAC_PILL[x.s]}">${CAC[x.s]}</span></td><td>${x.o?esc(obra(x.o.obra).nome):(c.manutencao?"Oficina":"Pátio")}</td><td class="r">${x.o&&x.o.status==="instalada"?dias(x.o):"—"}</td><td class="r">${S.ordens.filter(o=>o.cacamba===c.id).length}</td></tr>`}).join("")}
+  </tbody></table></div>`;
+}
+function relatorio(){
+  const o=obra(obraSel);
+  const L=S.ordens.filter(x=>x.obra===obraSel).sort((a,b)=>a.id.localeCompare(b.id));
+  const R=L.filter(temDoc);
+  const vol=R.reduce((s,x)=>s+(+x.volume||0),0), massa=L.reduce((s,x)=>s+(+x.massa||0),0);
+  const comp=L.filter(x=>x.status==="recebida"&&x.ctr).length, pend=R.filter(x=>!x.ctr).length;
+  return `
+  <div class="head"><div><h1>Relatório por obra</h1><p>O que a construtora recebe, mesmo sem ter cadastro no sistema.</p></div>
+  <div class="actions"><label style="flex-direction:row;align-items:center;gap:8px" for="obraSel">Obra<select id="obraSel">${S.obras.map(x=>`<option value="${x.id}" ${x.id===obraSel?"selected":""}>${esc(x.nome)}</option>`).join("")}</select></label><button class="btn" data-act="copiar">Copiar relatório</button></div></div>
+  <section class="panel">
+    <div class="report-head"><div><h2>${esc(o.nome)}</h2><p>${esc(o.gerador)}, ${esc(o.endereco)}</p></div><span class="pill ${pend?"p-bad":"p-ok"}">${pend?pend+" documento"+(pend>1?"s":"")+" pendente"+(pend>1?"s":""):"Documentação em dia"}</span></div>
+    <div class="figs">
+      <div><b>${R.length}</b><span>caçambas retiradas</span></div>
+      <div><b>${vol.toLocaleString("pt-BR")} m³</b><span>volume declarado</span></div>
+      <div><b>${massa?(massa/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" t":"—"}</b><span>pesado no destino</span></div>
+      <div><b>${comp}</b><span>viagens comprovadas</span></div>
+      <div><b>${L.length-R.length}</b><span>ainda na obra ou pedidas</span></div>
+    </div>
+    <p class="hint">Volume e peso aparecem separados. O peso só entra quando houve pesagem na balança do destino.</p>
+  </section>
+  <div class="tablewrap"><table><thead><tr><th>Ordem</th><th>Caçamba</th><th>Resíduo</th><th>Retirada</th><th class="r">Volume</th><th class="r">Peso</th><th>Destino</th><th>CTR</th><th>Situação</th></tr></thead><tbody>
+  ${L.map(x=>`<tr data-os="${x.id}" tabindex="0"><td><strong>${x.id}</strong></td><td>${x.cacamba?`<span class="tag">${x.cacamba}</span>`:"—"}</td><td>${classeCurta(x.classe)}</td><td>${evT(x,"retirada")?fmt(evT(x,"retirada")):"—"}</td><td class="r">${x.volume?x.volume+" m³":"—"}</td><td class="r">${x.massa?x.massa.toLocaleString("pt-BR")+" kg":"—"}</td><td>${esc(x.destino||"—")}</td><td>${docCell(x)}</td><td>${osPill(x)}</td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+
+/* app do motorista */
+function appMotorista(){
+  const m=mot(S.drv);
+  return `
+  <div class="head"><div><h1>App do motorista</h1><p>É assim que o motorista vê no celular. O que ele confirma aparece no painel na hora.</p></div>
+  <div class="actions"><label style="flex-direction:row;align-items:center;gap:8px" for="drvSel">Motorista<select id="drvSel">${S.motoristas.map(x=>`<option value="${x.id}" ${x.id===S.drv?"selected":""}>${esc(x.nome)}</option>`).join("")}</select></label></div></div>
+  <div class="drv">
+    <div class="phone big"><div class="phone-in"><div class="ph-bar"><b>${hora(new Date().toISOString())}</b><span>${esc(m.placa)}</span></div><div class="ph-body">${drvScreen()}</div></div></div>
+    <div class="drv-side">
+      <h2>O que acontece quando ele confirma</h2>
+      <ol><li>A caçamba muda de situação no painel da locadora.</li><li>A obra vê no relatório que a caçamba chegou ou saiu.</li><li>Na instalação, o prazo combinado começa a contar.</li><li>Na retirada, o sistema avisa se falta o CTR e permite gerar o MTR.</li></ol>
+      <p class="hint">Para ver de novo, escolha outro motorista ou aceite um pedido novo no painel e designe para ele.</p>
+    </div>
+  </div>`;
+}
+function drvScreen(){
+  const m=mot(S.drv);
+  if(drvTask){
+    const o=S.ordens.find(x=>x.id===drvTask), inst=o.status==="aceito";
+    return `<button class="btn ghost" style="align-self:flex-start;padding-left:0" data-drvback="1">Voltar às tarefas</button>
+    <p class="k">${o.id}, caçamba ${o.cacamba}</p><h4>${inst?"Instalar":"Retirar"} na ${esc(obra(o.obra).curto)}</h4><p>${esc(obra(o.obra).endereco)}</p>
+    <form class="drv-form" id="drvForm">
+      <label class="shot-in" id="shotBox"><input type="file" accept="image/*" capture="environment" id="d-foto"><span id="shotTxt">Tirar foto da caçamba</span></label>
+      ${inst?`<label for="d-obs">Observação<textarea id="d-obs" placeholder="Ex.: na frente do portão"></textarea></label>`:`
+      <div class="fields"><label for="d-vol">Volume (m³)<input type="number" id="d-vol" min="0" step="0.5" value="${o.cap}"></label><label for="d-cls">Classe<select id="d-cls">${CLASSES.map(c=>`<option value="${c}" ${c===o.classe?"selected":""}>${classeCurta(c)}</option>`).join("")}</select></label></div>
+      <label for="d-dest">Destino<select id="d-dest">${S.destinos.map(d=>`<option>${esc(d)}</option>`).join("")}</select></label>
+      <label for="d-ctr">Número do CTR<input id="d-ctr" placeholder="Se já foi emitido"></label>`}
+      <button class="btn go block" type="submit">${inst?"Confirmar instalação":"Confirmar retirada"}</button>
+    </form>`;
+  }
+  const T=S.ordens.filter(o=>o.motorista===S.drv&&["aceito","instalada"].includes(o.status));
+  return `<p class="k">Olá, ${esc(m.nome.split(" ")[0])}</p><h4>${T.length?T.length+" tarefa"+(T.length>1?"s":"")+" hoje":"Sem tarefas agora"}</h4>
+  ${T.length?T.map(o=>{const inst=o.status==="aceito";const s=inst?"reservada":(dias(o)>PRAZO?"vencida":"na_obra");
+    return `<div class="task">${cacSVG(o.cacamba,s,o.cap,!inst)}<div><span class="what">${inst?"Instalar":"Retirar"}${!inst&&dias(o)>PRAZO?", prazo vencido":""}</span><strong>${esc(obra(o.obra).nome)}</strong><span>${esc(obra(o.obra).endereco.split(", ").slice(0,2).join(", "))}</span></div><button class="btn go block" data-drv="${o.id}">${inst?"Instalar caçamba":"Retirar caçamba"} ${o.cacamba}</button></div>`}).join(""):
+  `<p>Novas entregas aparecem aqui quando a locadora aceitar um pedido e escolher você como motorista.</p>`}`;
+}
+
+/* ---------- ações sobre a ordem ---------- */
+function aplicar(o,d,quem){
+  const now=new Date().toISOString();
+  if(o.status==="solicitado"){o.cacamba=d.cacamba;o.motorista=d.motorista;o.status="aceito";o.ev.push(["aceito",now,"Operador",`Caçamba ${o.cacamba} com ${mot(o.motorista).nome}`]);return `Pedido aceito. Caçamba ${o.cacamba} reservada.`;}
+  if(o.status==="aceito"){o.status="instalada";o.ev.push(["instalada",now,quem||mot(o.motorista).nome,[d.foto?"Foto "+d.foto:"",d.obs].filter(Boolean).join(". ")]);return `Instalação registrada em ${obra(o.obra).curto}.`;}
+  if(o.status==="instalada"){o.volume=d.volume;o.classe=d.classe;o.destino=d.destino;o.ctr=d.ctr;o.status="retirada";o.ev.push(["retirada",now,quem||mot(o.motorista).nome,`${o.volume} m³, ${classeCurta(o.classe)}${o.ctr?"":", sem CTR"}${d.foto?", foto "+d.foto:""}`]);return o.ctr?"Retirada registrada.":"Retirada registrada. Falta anexar o CTR.";}
+  if(o.status==="retirada"){if(d.massa)o.massa=d.massa;if(d.div)o.div=d.div;o.status="recebida";o.ev.push(["recebida",now,o.destino||"Destino",[d.massa?`Pesagem de ${d.massa.toLocaleString("pt-BR")} kg`:"",o.div?"Divergência registrada":""].filter(Boolean).join(". ")]);return "Recebimento confirmado.";}
+}
+
+/* ---------- diálogos ---------- */
+function openD(html){$("#dialog").innerHTML=html;$("#overlay").classList.add("open");const f=$("#dialog").querySelector("select,input,textarea,.btn.go");if(f)f.focus();}
+function closeD(){$("#overlay").classList.remove("open");}
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3000);}
+const dtop=(t,s)=>`<div class="dtop"><div><h2 id="dlgTitle">${t}</h2>${s?`<p>${s}</p>`:""}</div><button class="btn sm" data-act="fechar">Fechar</button></div>`;
+
+function abrirOS(id){
+  const o=S.ordens.find(x=>x.id===id); if(!o) return;
+  const i=ETAPAS.indexOf(o.status), m=mot(o.motorista);
+  const prox={solicitado:"Aceitar e escolher caçamba",aceito:"Registrar instalação",instalada:"Registrar retirada",retirada:"Confirmar recebimento"}[o.status];
+  const podeMTR=["instalada","retirada","recebida"].includes(o.status);
+  openD(dtop(`${o.id}, ${esc(obra(o.obra).nome)}`,esc(obra(o.obra).endereco))+`
+  <div class="track">${ETAPAS.map((e,k)=>`<div class="${k<=i?"done":""} ${k===i?"now":""}">${ETAPA[e]}</div>`).join("")}</div>
+  <dl class="kv">
+    <dt>Quem pediu</dt><dd>${esc(obra(o.obra).gerador)}</dd>
+    <dt>Resíduo</dt><dd>${esc(o.classe)}</dd>
+    <dt>Caçamba</dt><dd>${o.cacamba?`<span class="tag">${o.cacamba}</span>, ${o.cap} m³`:`Ainda não escolhida, pedido de ${o.cap} m³`}</dd>
+    <dt>Motorista</dt><dd>${m.nome?`${esc(m.nome)}, caminhão ${m.placa}`:"—"}</dd>
+    ${o.volume?`<dt>Volume declarado</dt><dd>${o.volume} m³</dd>`:""}
+    ${o.massa?`<dt>Peso na balança</dt><dd>${o.massa.toLocaleString("pt-BR")} kg</dd>`:""}
+    ${o.destino?`<dt>Destino</dt><dd>${esc(o.destino)}</dd>`:""}
+    ${temDoc(o)?`<dt>CTR</dt><dd>${o.ctr?esc(o.ctr):'<span class="pill p-bad">Pendente</span>'}</dd>`:""}
+    ${o.mtr?`<dt>MTR</dt><dd>${esc(o.mtr.numero)} <span class="pill p-info">Simulação</span></dd>`:""}
+    ${o.div?`<dt>Divergência</dt><dd>${esc(o.div)}</dd>`:""}
+  </dl>
+  <h3 class="sec">Histórico</h3>
+  <ul class="timeline">${o.ev.map(e=>`<li><strong>${ETAPA_LONGA[e[0]]||esc(e[0])}</strong><small>${fmt(e[1])}, por ${esc(e[2])}${e[3]?". "+esc(e[3]):""}</small></li>`).join("")}</ul>
+  <div class="dact">${podeMTR?`<button class="btn" data-mtr="${o.id}">${o.mtr?"Ver MTR simulado":"Gerar MTR (simulação)"}</button>`:""}${temDoc(o)&&!o.ctr?`<button class="btn" data-ctr="${o.id}">Anexar CTR</button>`:""}${prox?`<button class="btn go" data-step="${o.id}">${prox}</button>`:""}</div>`);
+}
+function passo(id){
+  const o=S.ordens.find(x=>x.id===id);
+  const disp=S.cacambas.filter(c=>cacStatus(c).s==="disponivel");
+  const titulo={solicitado:"Aceitar e escolher caçamba",aceito:"Registrar instalação",instalada:"Registrar retirada",retirada:"Confirmar recebimento"}[o.status];
+  let body="";
+  if(o.status==="solicitado"){
+    if(!disp.length){toast("Nenhuma caçamba livre no pátio. Libere uma da manutenção ou aguarde uma retirada.");return;}
+    const ok=disp.filter(c=>c.cap===o.cap), out=disp.filter(c=>c.cap!==o.cap);
+    body=`<label for="f-cac">Caçamba livre no pátio<select id="f-cac">${ok.map(c=>`<option value="${c.id}">${c.id}, ${c.cap} m³</option>`).join("")}${out.length?`<optgroup label="Outro tamanho">${out.map(c=>`<option value="${c.id}">${c.id}, ${c.cap} m³</option>`).join("")}</optgroup>`:""}</select></label>
+    <label for="f-mot">Motorista<select id="f-mot">${S.motoristas.map(m=>`<option value="${m.id}">${esc(m.nome)}, caminhão ${m.placa}</option>`).join("")}</select></label>`;
+  }else if(o.status==="aceito"){
+    body=`<label for="f-foto">Foto da caçamba instalada<input type="file" id="f-foto" accept="image/*"></label>
+    <label for="f-obs">Observação<textarea id="f-obs" placeholder="Ex.: deixada no recuo, sem ocupar a calçada"></textarea></label>
+    <p class="hint">Normalmente quem registra é o motorista, pelo app no celular.</p>`;
+  }else if(o.status==="instalada"){
+    body=`<div class="fields"><label for="f-vol">Volume estimado (m³)<input type="number" id="f-vol" min="0" step="0.5" value="${o.cap}" required></label>
+    <label for="f-cls">Classe do resíduo<select id="f-cls">${CLASSES.map(c=>`<option ${c===o.classe?"selected":""}>${c}</option>`).join("")}</select></label></div>
+    <label for="f-dest">Destino<select id="f-dest">${S.destinos.map(d=>`<option>${esc(d)}</option>`).join("")}</select></label>
+    <label for="f-ctr">Número do CTR<input id="f-ctr" placeholder="Deixe em branco se ainda não emitiu"></label>`;
+  }else if(o.status==="retirada"){
+    body=`<label for="f-massa">Peso na balança (kg)<input type="number" id="f-massa" min="0" step="10" placeholder="Opcional, se houve pesagem"></label>
+    <label class="check" for="f-div"><input type="checkbox" id="f-div"> O resíduo não bate com o que foi declarado</label>
+    <label for="f-divt">O que foi encontrado<textarea id="f-divt" placeholder="Ex.: declarado Classe A, havia gesso misturado"></textarea></label>`;
+  }
+  openD(dtop(titulo,`${o.id}, ${esc(obra(o.obra).nome)}`)+`<form id="f-step">${body}<div class="dact"><button type="button" class="btn" data-os="${o.id}">Voltar</button><button class="btn go" type="submit">${titulo}</button></div></form>`);
+  $("#f-step").onsubmit=e=>{
+    e.preventDefault(); const d={};
+    if(o.status==="solicitado"){d.cacamba=$("#f-cac").value;d.motorista=$("#f-mot").value;}
+    else if(o.status==="aceito"){const f=$("#f-foto").files[0];d.foto=f&&f.name;d.obs=$("#f-obs").value.trim();}
+    else if(o.status==="instalada"){d.volume=+$("#f-vol").value;d.classe=$("#f-cls").value;d.destino=$("#f-dest").value;d.ctr=$("#f-ctr").value.trim();}
+    else {d.massa=+$("#f-massa").value||0;d.div=$("#f-div").checked?($("#f-divt").value.trim()||"Divergência registrada sem descrição."):"";}
+    const msg=aplicar(o,d,o.status==="aceito"?"Operador":null);
+    save();rerender();abrirOS(o.id);toast(msg);
+  };
+}
+function anexarCTR(id){
+  const o=S.ordens.find(x=>x.id===id);
+  openD(dtop("Anexar CTR",`${o.id}, caçamba ${o.cacamba}`)+`<form id="f-ctrf">
+  <label for="f-n">Número do CTR<input id="f-n" required placeholder="Ex.: 2026/000140"></label>
+  <label for="f-pdf">Comprovante em PDF ou foto<input type="file" id="f-pdf" accept=".pdf,image/*"></label>
+  <div class="dact"><button type="button" class="btn" data-os="${o.id}">Voltar</button><button class="btn go" type="submit">Anexar CTR</button></div></form>`);
+  $("#f-ctrf").onsubmit=e=>{e.preventDefault();o.ctr=$("#f-n").value.trim();const f=$("#f-pdf").files[0];o.ev.push(["CTR anexado",new Date().toISOString(),"Operador",o.ctr+(f?", arquivo "+f.name:"")]);save();rerender();abrirOS(o.id);toast("CTR anexado.");};
+}
+
+/* MTR simulado */
+function gerarMTR(id){
+  const o=S.ordens.find(x=>x.id===id);
+  if(o.mtr){verMTR(id,"gerador");return;}
+  const ob=obra(o.obra), cl=classeCurta(o.classe).slice(-1);
+  openD(dtop("Gerar MTR (simulação)",`${o.id}. Os campos vêm da ordem; confira antes de gerar.`)+`
+  <div class="api-note">Na versão real, este botão chama o ambiente de testes da CETESB (<code>salvarManifestoLote</code>) com o acesso da construtora e depois baixa o PDF oficial (<code>downloadManifesto</code>). Aqui nada sai do navegador.</div>
+  <form id="f-mtr">
+    <div class="fields">
+      <label for="m-ger">Gerador<input id="m-ger" value="${esc(ob.gerador)}" readonly></label>
+      <label for="m-cnpj">CNPJ do gerador (fictício)<input id="m-cnpj" value="${esc(ob.cnpj)}" readonly></label>
+      <label for="m-tra">Transportador<input id="m-tra" value="Transportadora Exemplo" readonly></label>
+      <label for="m-des">Destinador<select id="m-des">${S.destinos.map(d=>`<option ${d===o.destino?"selected":""}>${esc(d)}</option>`).join("")}</select></label>
+      <label for="m-res">Resíduo (código IBAMA)<input id="m-res" value="${esc(IBAMA[cl]||IBAMA.A)}"></label>
+      <label for="m-cls">Classe<input id="m-cls" value="${esc(classeCurta(o.classe))} (CONAMA 307)" readonly></label>
+      <label for="m-q">Quantidade (m³)<input id="m-q" type="number" min="0" step="0.5" value="${o.volume||o.cap}"></label>
+      <label for="m-ac">Acondicionamento<input id="m-ac" value="Caçamba estacionária" readonly></label>
+      <label for="m-mot">Motorista<input id="m-mot" value="${esc(mot(o.motorista).nome||"")}" readonly></label>
+      <label for="m-pl">Placa<input id="m-pl" value="${esc(mot(o.motorista).placa||"")}" readonly></label>
+    </div>
+    <div class="dact"><button type="button" class="btn" data-os="${o.id}">Voltar</button><button class="btn go" type="submit">Gerar MTR simulado</button></div>
+  </form>`);
+  $("#f-mtr").onsubmit=e=>{e.preventDefault();
+    const n="SIM-"+String(Date.now()).slice(-10);
+    o.mtr={numero:n,data:new Date().toISOString(),destino:$("#m-des").value,residuo:$("#m-res").value,qtd:+$("#m-q").value};
+    o.ev.push(["MTR simulado",o.mtr.data,"Construtora (simulação)",n]);
+    save();rerender();verMTR(id,"gerador");toast("MTR simulado gerado: "+n);};
+}
+function verMTR(id,via){
+  const o=S.ordens.find(x=>x.id===id), ob=obra(o.obra), m=mot(o.motorista), t=o.mtr;
+  const V={gerador:"Via do gerador",transportador:"Via do transportador",destinador:"Via do destinador"};
+  openD(dtop("MTR simulado",`${o.id}, 3 vias: uma fica na obra, uma com a locadora e uma vai para o destino.`)+`
+  <div class="vias" role="group" aria-label="Escolher via">${Object.keys(V).map(k=>`<button class="chip ${k===via?"on":""}" data-via="${k}" data-mtrid="${o.id}">${V[k]}</button>`).join("")}</div>
+  <article class="mtr" aria-label="${V[via]}">
+    <div class="mh"><div><strong>Manifesto de Transporte de Resíduos</strong><span>Modelo de demonstração, sem validade. Não emitido no SIGOR-MTR.</span></div><div style="text-align:right"><span class="via">${V[via]}</span><div class="num">${esc(t.numero)}</div><span>${fmt(t.data)}</span></div></div>
+    <section><h5>Gerador</h5><div><em>Razão social</em>${esc(ob.gerador)}</div><div><em>CNPJ (fictício)</em>${esc(ob.cnpj)}</div><div style="grid-column:1/-1"><em>Endereço da obra</em>${esc(ob.endereco)}</div></section>
+    <section><h5>Transportador</h5><div><em>Razão social</em>Transportadora Exemplo</div><div><em>Motorista e placa</em>${esc(m.nome||"—")}, ${esc(m.placa||"—")}</div></section>
+    <section><h5>Destinador</h5><div><em>Razão social</em>${esc(t.destino)}</div><div><em>Município</em>Jundiaí, SP</div></section>
+    <section><h5>Resíduo</h5><div><em>Código e descrição</em>${esc(t.residuo)}</div><div><em>Classe</em>${esc(classeCurta(o.classe))}</div><div><em>Quantidade</em>${t.qtd} m³</div><div><em>Acondicionamento</em>Caçamba ${esc(o.cacamba||"")}</div></section>
+    <div class="sig"><div>Gerador</div><div>Transportador</div><div>Destinador</div></div>
+  </article>
+  <div class="dact"><button class="btn" data-os="${o.id}">Voltar à ordem</button><button class="btn" data-act="copiarmtr" data-mtrid="${o.id}">Copiar dados</button></div>`);
+}
+
+function novoPedido(){
+  openD(dtop("Registrar pedido","Para pedidos que chegaram por telefone ou WhatsApp. Depois, a própria obra poderá pedir pelo sistema.")+`<form id="f-nova">
+  <label for="n-obra">Obra<select id="n-obra">${S.obras.map(o=>`<option value="${o.id}">${esc(o.nome)}, ${esc(o.gerador)}</option>`).join("")}</select></label>
+  <div class="fields"><label for="n-cls">Tipo de resíduo<select id="n-cls">${CLASSES.map(c=>`<option>${c}</option>`).join("")}</select></label>
+  <label for="n-cap">Tamanho da caçamba<select id="n-cap"><option value="3">3 m³</option><option value="4" selected>4 m³</option><option value="5">5 m³</option></select></label></div>
+  <p class="hint" id="n-aviso" hidden>Resíduo Classe D precisa de análise específica e de MTR antes do transporte.</p>
+  <div class="dact"><button type="button" class="btn" data-act="fechar">Cancelar</button><button class="btn go" type="submit">Registrar pedido</button></div></form>`);
+  $("#n-cls").onchange=e=>{$("#n-aviso").hidden=!e.target.value.startsWith("Classe D")};
+  $("#f-nova").onsubmit=e=>{e.preventDefault();const id="OS-"+(S.seq++);const ob=obra($("#n-obra").value);
+    S.ordens.push({id,obra:ob.id,classe:$("#n-cls").value,cap:+$("#n-cap").value,status:"solicitado",ev:[["solicitado",new Date().toISOString(),ob.gerador]]});
+    save();filtro="andamento";if(location.hash!=="#ordens")location.hash="#ordens";else route();setTimeout(()=>abrirOS(id),0);toast(`Pedido ${id} registrado.`);};
+}
+function abrirCac(id){
+  const c=S.cacambas.find(x=>x.id===id), x=cacStatus(c);
+  const L=S.ordens.filter(o=>o.cacamba===id).sort((a,b)=>b.id.localeCompare(a.id));
+  openD(dtop(`Caçamba ${c.id}`,`${c.cap} m³. ${CAC[x.s]}${x.o?", "+esc(obra(x.o.obra).nome):""}.`)+`
+  <div style="max-width:220px">${cacSVG(c.id,x.s,c.cap)}</div>
+  <h3 class="sec">Viagens</h3>
+  <div class="alerts">${L.length?L.map(o=>`<div class="alert"><i class="${o.status==="recebida"&&o.ctr?"i-ok":"i-warn"}"></i><div><strong>${o.id}, ${esc(obra(o.obra).nome)}</strong><span>${fmt(o.ev[0][1])}${o.destino?", destino "+esc(o.destino):""}</span></div><button class="btn sm" data-os="${o.id}">Abrir</button></div>`).join(""):'<p class="empty">Esta caçamba ainda não fez viagens.</p>'}</div>
+  <div class="dact">${x.s==="disponivel"||x.s==="manutencao"?`<button class="btn" data-man="${c.id}">${c.manutencao?"Liberar da manutenção":"Mandar para manutenção"}</button>`:""}</div>`);
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener("click",e=>{
+  if(e.target.id==="overlay"){closeD();return;}
+  const t=e.target.closest("[data-act],[data-os],[data-cac],[data-step],[data-ctr],[data-f],[data-man],[data-go],[data-ph],[data-drv],[data-drvback],[data-mtr],[data-via]"); if(!t) return;
+  const d=t.dataset;
+  if(d.go){const el=document.querySelector(`.st[data-step="${d.go}"]`); if(el) el.scrollIntoView({block:"center"}); setStep(d.go); return;}
+  if(d.ph){const p=$("#demoPhone");
+    if(d.ph==="foto"){p.dataset.state="foto";$("#phPhoto").insertAdjacentHTML("afterbegin",`<svg viewBox="0 0 240 140" aria-hidden="true" class="ph-img"><rect width="240" height="140" fill="var(--tijolo)"/><g fill="rgba(0,0,0,.18)"><rect y="18" width="240" height="2"/><rect y="38" width="240" height="2"/><rect y="58" width="240" height="2"/></g><rect x="20" y="6" width="40" height="46" fill="var(--asfalto)" opacity=".7"/><rect x="180" y="6" width="40" height="46" fill="var(--asfalto)" opacity=".7"/><rect y="112" width="240" height="28" fill="var(--calcada)"/><g transform="translate(44 52) scale(1.08)">${cac("C05","var(--c-obra)")}</g></svg>`);const b=$("#phOk");b.disabled=false;b.textContent="Confirmar instalação";}
+    if(d.ph==="ok"){p.dataset.state="ok";}
+    if(d.ph==="reset"){p.dataset.state="inicio";const im=document.querySelector(".ph-img");if(im)im.remove();const b=$("#phOk");b.disabled=true;b.textContent="Tire a foto para continuar";}
+    return;}
+  if(d.act==="fechar") closeD();
+  else if(d.act==="nova") novoPedido();
+  else if(d.act==="reset"){S=seed();drvTask=null;save();route();toast("Demonstração reiniciada.");}
+  else if(d.act==="copiar"){const o=obra(obraSel);const L=S.ordens.filter(x=>x.obra===obraSel&&temDoc(x));
+    const txt=`Relatório de resíduos: ${o.nome}\n${o.gerador}\n\n`+L.map(x=>`${x.id}; caçamba ${x.cacamba}; ${classeCurta(x.classe)}; ${x.volume} m³${x.massa?"; "+x.massa+" kg":""}; ${x.destino}; ${x.ctr?"CTR "+x.ctr:"CTR pendente"}`).join("\n");
+    navigator.clipboard.writeText(txt).then(()=>toast("Relatório copiado."),()=>toast("O navegador bloqueou a cópia. Selecione a tabela e copie manualmente."));}
+  else if(d.act==="copiarmtr"){const o=S.ordens.find(x=>x.id===d.mtrid),ob=obra(o.obra);
+    const txt=`MTR SIMULADO ${o.mtr.numero} (sem validade)\nGerador: ${ob.gerador}, ${ob.cnpj}\nTransportador: Transportadora Exemplo, ${mot(o.motorista).placa}\nDestinador: ${o.mtr.destino}\nResíduo: ${o.mtr.residuo}, ${o.mtr.qtd} m³`;
+    navigator.clipboard.writeText(txt).then(()=>toast("Dados do MTR copiados."),()=>toast("O navegador bloqueou a cópia."));}
+  else if(d.via) verMTR(d.mtrid,d.via);
+  else if(d.mtr) gerarMTR(d.mtr);
+  else if(d.step) passo(d.step);
+  else if(d.ctr) anexarCTR(d.ctr);
+  else if(d.man){const c=S.cacambas.find(x=>x.id===d.man);c.manutencao=!c.manutencao;save();rerender();abrirCac(c.id);}
+  else if(d.f){filtro=d.f;rerender();}
+  else if(d.drv){drvTask=d.drv;rerender();bindDrv();}
+  else if(d.drvback){drvTask=null;rerender();}
+  else if(d.os) abrirOS(d.os);
+  else if(d.cac) abrirCac(d.cac);
+});
+function bindDrv(){
+  const f=$("#drvForm"); if(!f) return;
+  $("#d-foto").onchange=e=>{const file=e.target.files[0];if(file){$("#shotBox").classList.add("has");$("#shotTxt").textContent="Foto anexada: "+file.name;}};
+  f.onsubmit=e=>{e.preventDefault();const o=S.ordens.find(x=>x.id===drvTask);const file=$("#d-foto").files[0];const d={foto:file&&file.name};
+    if(o.status==="aceito"){d.obs=$("#d-obs").value.trim();}
+    else{d.volume=+$("#d-vol").value;d.classe=$("#d-cls").value;d.destino=$("#d-dest").value;d.ctr=$("#d-ctr").value.trim();}
+    const msg=aplicar(o,d);drvTask=null;save();rerender();toast(msg+" Já aparece no painel.");};
+}
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape") closeD();
+  if(e.key==="Enter"&&e.target.matches("tr[tabindex]")) e.target.click();
+});
+document.addEventListener("change",e=>{
+  if(e.target.id==="obraSel"){obraSel=e.target.value;rerender();}
+  if(e.target.id==="drvSel"){S.drv=e.target.value;drvTask=null;save();rerender();}
+});
+window.addEventListener("hashchange",()=>{closeD();drvTask=null;route();if(views[location.hash.slice(1)])window.scrollTo(0,0);});
+
+heroScene(); stageScene(); icons(); route();
+})();
+</script>
+</body>
+</html>
