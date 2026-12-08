@@ -88,13 +88,13 @@ uvicorn app.main:app --reload
 
 A tela do motorista vira um app instalável no celular (ícone na tela inicial, tela cheia, abre direto em "Minhas viagens").
 
-1. No computador, ligue o sistema pelo `INICIAR_CELULAR.bat` (em vez do `INICIAR.bat`). A janela mostra o endereço para o celular, por exemplo `http://192.168.15.5:8000`. Se o Windows perguntar sobre o firewall, permita só em **Redes privadas**.
+1. No computador, ligue o sistema pelo `INICIAR_CELULAR.bat` (em vez do `INICIAR.bat`). A janela mostra o endereço para o celular, por exemplo `http://192.168.0.10:8000`. Se o Windows perguntar sobre o firewall, permita só em **Redes privadas**.
 2. No celular, conectado no mesmo Wi-Fi, abra esse endereço e entre com a conta de um motorista (`joao@exemplo.com`, senha `rcc12345`).
 3. Já dá para usar assim, inclusive tirar a foto pela câmera.
 
 **Para instalar como app:** o celular só instala apps de endereços seguros (https). No computador, `http://localhost:8000` conta como seguro e o botão "Instalar app" aparece; no celular pela rede de casa, não. Para o teste do TCC no Android:
 
-- No Chrome do celular, abra `chrome://flags`, procure **Insecure origins treated as secure**, ative e escreva o endereço do passo 1 (ex.: `http://192.168.15.5:8000`). Toque em **Relaunch**.
+- No Chrome do celular, abra `chrome://flags`, procure **Insecure origins treated as secure**, ative e escreva o endereço do passo 1 (ex.: `http://192.168.0.10:8000`). Toque em **Relaunch**.
 - Volte ao sistema e use **Instalar app** (ou o menu do Chrome, "Adicionar à tela inicial").
 - No iPhone: Safari, Compartilhar, **Adicionar à Tela de Início** (funciona como atalho em tela cheia).
 
